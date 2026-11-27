@@ -1,14 +1,24 @@
 import Button from "./Button";
 import ProductCard from "./ProductCard";
-import { esDeLaTienda } from "../data/products";
 import { useProducts } from "../hooks/useProducts";
 
-/** Catálogo completo en la home: con cinco productos no tiene sentido
- *  esconderlos detrás de un click. */
+/** Lo más nuevo en la home; el resto del catálogo vive en /tienda.
+ *  El orden es el del panel (/admin/productos), no el de esta lista. */
+const DESTACADOS_HOME = new Set([
+  "almohadones-remolino",
+  "almohadones-meandro",
+  "almohadones-llovizna",
+  "almohadones-tramos",
+  "lampara",
+  "lampara-roja",
+  "mantel-rayas-rosa-y-rojo-mediano",
+  "individuales-celeste-y-verde",
+  "individuales-rayas-rosa-y-rojo",
+]);
+
 export default function FeaturedProducts() {
   const { data = [], isLoading } = useProducts();
-  // Pliego ya tiene su bloque en la home: acá van solo los textiles.
-  const products = data.filter(esDeLaTienda);
+  const products = data.filter((product) => DESTACADOS_HOME.has(product.slug));
 
   return (
     <section
@@ -19,17 +29,17 @@ export default function FeaturedProducts() {
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="mb-3 font-mono text-xs font-medium uppercase tracking-widest">
-              ✦ Todo el catálogo
+              ✦ Lo más nuevo
             </p>
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
-              Nuestros{" "}
+              Recién{" "}
               <em className="font-serif font-normal italic text-pink-ink">
-                productos
+                llegados
               </em>
             </h2>
           </div>
           <Button variant="secondary" to="/tienda">
-            Ver con filtros
+            Ver todo el catálogo
           </Button>
         </div>
 

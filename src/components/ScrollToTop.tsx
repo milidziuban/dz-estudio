@@ -6,7 +6,9 @@ import { useLocation } from "react-router-dom";
  *  montarse, así que se la busca un rato antes de rendirse. Llegando de otra
  *  página el salto es directo; dentro de la misma, con el scroll suave. */
 export default function ScrollToTop() {
-  const { pathname, hash } = useLocation();
+  // `key` cambia en cada navegación, aunque sea al mismo ancla: así volver a
+  // tocar "Armalo" después de haberse movido de ahí vuelve a llevar a la sección.
+  const { pathname, hash, key } = useLocation();
   const anterior = useRef(pathname);
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export default function ScrollToTop() {
     };
     buscar();
     return () => window.clearTimeout(timer);
-  }, [pathname, hash]);
+  }, [pathname, hash, key]);
 
   return null;
 }

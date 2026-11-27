@@ -212,4 +212,25 @@ export const products: Product[] = [
     images: [{ src: "/productos/individuales-simple-pack.webp", fit: "cover" }],
     inStock: true,
   },
+  {
+    id: 1791849079,
+    slug: "individuales-celeste-y-verde",
+    name: "Individuales Rayas Celeste y Verde · Pack x2 · 30 × 42 cm",
+    category: "individuales",
+    colors: ["celeste", "verde"],
+    price: 8700,
+    description:
+      "Dos individuales de una sola cara, en rayas celestes y verdes. Son colores que acompañan sin pedir protagonismo: van con vajilla blanca, con madera y con la mesa del patio. Gabardina impermeable, así que lo que se vuelca se limpia con un paño húmedo y no termina en el lavarropas.",
+    medidas: "30 x 42 cm cada uno · pack x2",
+    peso: "400 g el pack (aprox.)",
+    material: "Gabardina acrílica impermeable",
+    cuidados: CUIDADOS,
+    images: [
+      {
+        src: "https://glgyhzqwiutasicnwedv.supabase.co/storage/v1/object/public/productos/proximamente-7-1787089388678.png",
+        fit: "contain",
+      },
+    ],
+    inStock: false,
+  },
 ];
