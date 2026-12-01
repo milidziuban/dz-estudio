@@ -1,5 +1,5 @@
 import { CATEGORY_LABEL, rutaDeProducto } from "../data/products";
-import { COLOR_LABEL } from "./colors";
+import { COLOR_TIENDA } from "./colors";
 import { PLIEGO_PATH } from "./pliego";
 import { SITE } from "./site";
 import type { Product } from "../types/product";
@@ -43,7 +43,7 @@ export function productJsonLd(product: Product): JsonLd {
     sku: product.slug,
     productID: String(product.id),
     category: CATEGORY_LABEL[product.category],
-    color: product.colors.map((c) => COLOR_LABEL[c]).join(" y "),
+    color: product.colors.map((c) => COLOR_TIENDA[c].label).join(" y "),
     ...(product.material ? { material: product.material } : {}),
     ...(product.pesoGramos
       ? {

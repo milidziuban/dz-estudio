@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { COLOR_HEX, COLOR_LABEL, COLOR_TOKENS } from "../../lib/colors";
+import {
+  COLOR_HEX,
+  COLOR_LABEL,
+  COLOR_TIENDA,
+  COLOR_TOKENS,
+} from "../../lib/colors";
 import { cn } from "../../lib/cn";
 import { errorMessage, slugify } from "../../lib/admin";
 import { uploadProductImage } from "../../lib/storage";
@@ -224,19 +229,33 @@ export default function ProductForm({ draft, onChange }: ProductFormProps) {
                     : "border-ink/20 text-ink/65 hover:border-ink",
                 )}
               >
-                <span
-                  aria-hidden="true"
-                  className="h-3 w-3 rounded-full border border-ink/20"
-                  style={{ backgroundColor: COLOR_HEX[color] }}
-                />
-                {COLOR_LABEL[color]}
+                <span aria-hidden="true" className="flex">
+                  {COLOR_TIENDA[color].muestra.map((hex, i) => (
+                    <span
+                      key={hex}
+                      className={cn(
+                        "h-3 w-3 rounded-full ring-1",
+                        selected ? "ring-cream/40" : "ring-ink/20",
+                        i > 0 && "-ml-1",
+                      )}
+                      style={{ backgroundColor: hex }}
+                    />
+                  ))}
+                </span>
+                {COLOR_TIENDA[color].label}
+                {!COLOR_TIENDA[color].filtra && (
+                  <span className={selected ? "text-cream/60" : "text-ink/40"}>
+                    · no filtra
+                  </span>
+                )}
               </button>
             );
           })}
         </div>
         <p className="mt-3 text-[11px] leading-relaxed text-ink/65">
-          Son los colores por los que se filtra en la tienda. Dos por producto:
-          nunca cinco.
+          Son los colores por los que se filtra en la tienda, con el mismo
+          nombre que ve la clienta. Crema no aparece en el filtro: es el fondo
+          de casi todo el catálogo.
         </p>
       </Bloque>
 
@@ -492,7 +511,7 @@ export default function ProductForm({ draft, onChange }: ProductFormProps) {
               >
                 {COLOR_TOKENS.map((color) => (
                   <option key={color} value={color}>
-                    {COLOR_LABEL[color]}
+                    {COLOR_TIENDA[color].label}
                   </option>
                 ))}
               </select>

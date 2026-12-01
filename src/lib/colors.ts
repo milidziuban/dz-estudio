@@ -40,6 +40,8 @@ export const COLOR_TOKENS: ColorToken[] = [
   "cream",
 ];
 
+/** El nombre del color de la marca (el del sistema de diseño). Para nombrar
+ *  el color de un producto —en la tienda o en el panel— va COLOR_TIENDA. */
 export const COLOR_LABEL: Record<ColorToken, string> = {
   pink: "Rosa",
   orange: "Naranja",
@@ -51,3 +53,54 @@ export const COLOR_LABEL: Record<ColorToken, string> = {
   ink: "Tinta",
   cream: "Crema",
 };
+
+/** Cómo se ve y se llama cada color de producto en la tienda. El panel usa
+ *  lo mismo, así lo que se marca en la ficha es lo que la clienta filtra. */
+export type ColorTienda = {
+  /** El que viaja en la URL del filtro (`?color=rosa`). */
+  id: string;
+  label: string;
+  /** Los puntitos del chip, en hex. */
+  muestra: string[];
+  /** Si se ofrece en el filtro de la tienda. */
+  filtra: boolean;
+};
+
+const sinAcentos = (texto: string) =>
+  texto
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "");
+
+/** Donde la tienda no nombra el color como el sistema de diseño.
+ *  `orange` es el naranja de la marca, pero en el catálogo marca los rojos
+ *  y el bordó (Meandro, Rombo Rosa, Lámpara Roja, Rosa y Rojo): la clienta
+ *  busca "rojo", y el puntito va en la variante oscura, que se parece más
+ *  a esas telas que el naranja pleno. Decidido por Mili el 01/12. Tinta se
+ *  ofrece como "Blanco y negro", que es como se llaman esas rayas. Crema no
+ *  se filtra: es el fondo de casi todo el catálogo (Remolino, Tramos, las
+ *  lámparas) y "crema" devolvería media tienda. */
+const DISTINTO_EN_LA_TIENDA: Partial<Record<ColorToken, Partial<ColorTienda>>> =
+  {
+    orange: { id: "rojo", label: "Rojo", muestra: [COLOR_TEXT_HEX.orange] },
+    ink: {
+      id: "blanco-y-negro",
+      label: "Blanco y negro",
+      muestra: [COLOR_HEX.ink, COLOR_HEX.cream],
+    },
+    cream: { filtra: false },
+  };
+
+export const COLOR_TIENDA: Record<ColorToken, ColorTienda> =
+  Object.fromEntries(
+    COLOR_TOKENS.map((t) => [
+      t,
+      {
+        id: sinAcentos(COLOR_LABEL[t]),
+        label: COLOR_LABEL[t],
+        muestra: [COLOR_HEX[t]],
+        filtra: true,
+        ...DISTINTO_EN_LA_TIENDA[t],
+      },
+    ]),
+  ) as Record<ColorToken, ColorTienda>;

@@ -10,12 +10,7 @@ import {
 import { useProducts } from "../hooks/useProducts";
 import { cn } from "../lib/cn";
 import { trackFilter } from "../lib/analytics";
-import {
-  COLOR_HEX,
-  COLOR_LABEL,
-  COLOR_TEXT_HEX,
-  COLOR_TOKENS,
-} from "../lib/colors";
+import { COLOR_TIENDA, COLOR_TOKENS, type ColorTienda } from "../lib/colors";
 import { productoAgotado } from "../lib/stock";
 import { productListJsonLd } from "../lib/structured-data";
 import type { ColorToken, Product, TiendaCategory } from "../types/product";
@@ -41,49 +36,17 @@ function categoryLinks(
   ];
 }
 
-/** Opciones del filtro de color, en el orden del panel. Crema no es una
- *  opción: es el fondo de casi todo el catálogo (Remolino, Tramos, las
- *  lámparas) y "crema" devolvería media tienda. Tinta se ofrece como
- *  "Blanco y negro", que es como se llaman esas rayas. El id es el que viaja
- *  en la URL (`?color=rosa`). */
-type ColorFiltro = {
-  id: string;
-  label: string;
+/** Opciones del filtro de color, en el orden del panel. Nombres, puntitos y
+ *  qué colores se filtran salen de `COLOR_TIENDA` (lib/colors.ts), que es
+ *  lo mismo que muestra la ficha del panel. */
+type ColorFiltro = ColorTienda & {
   /** Los colores que tiene que tener el producto (alcanza con uno). */
   tokens: ColorToken[];
-  /** Los puntitos del chip, en hex. */
-  muestra: string[];
-};
-
-/** Cómo se nombra un color en la tienda cuando no es como en el panel.
- *  `orange` es el naranja de la marca, pero en el catálogo marca los rojos
- *  y el bordó (Meandro, Rombo Rosa, Lámpara Roja, Rosa y Rojo): la clienta
- *  busca "rojo", y el puntito va en la variante oscura, que se parece más
- *  a esas telas que el naranja pleno. Decidido por Mili el 01/12. */
-const EN_LA_TIENDA: Partial<
-  Record<ColorToken, Omit<ColorFiltro, "tokens">>
-> = {
-  orange: { id: "rojo", label: "Rojo", muestra: [COLOR_TEXT_HEX.orange] },
-  ink: {
-    id: "blanco-y-negro",
-    label: "Blanco y negro",
-    muestra: [COLOR_HEX.ink, COLOR_HEX.cream],
-  },
 };
 
 const COLOR_FILTROS: ColorFiltro[] = COLOR_TOKENS.filter(
-  (t) => t !== "cream",
-).map((t) => ({
-  tokens: [t],
-  ...(EN_LA_TIENDA[t] ?? {
-    id: COLOR_LABEL[t]
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[̀-ͯ]/g, ""),
-    label: COLOR_LABEL[t],
-    muestra: [COLOR_HEX[t]],
-  }),
-}));
+  (t) => COLOR_TIENDA[t].filtra,
+).map((t) => ({ ...COLOR_TIENDA[t], tokens: [t] }));
 
 const tieneColor = (product: Product, filtro: ColorFiltro) =>
   product.colors.some((c) => filtro.tokens.includes(c));
