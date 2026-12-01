@@ -26,6 +26,7 @@ import {
 } from "../lib/stock";
 import { SITE } from "../lib/site";
 import {
+  abs,
   productBreadcrumbJsonLd,
   productJsonLd,
 } from "../lib/structured-data";
@@ -170,7 +171,7 @@ export default function Producto() {
       <Seo
         title={product.name}
         description={product.description}
-        image={`${SITE.url}${product.images[0].src}`}
+        image={abs(product.images[0].src)}
         path={`/producto/${product.slug}`}
         jsonLd={[productJsonLd(product), productBreadcrumbJsonLd(product)]}
       />

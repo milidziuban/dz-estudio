@@ -21,7 +21,9 @@ import type { Product } from "../types/product";
 
 export type JsonLd = Record<string, unknown>;
 
-const abs = (path: string) =>
+/** URL completa. Las fotos de public/ vienen como "/productos/…" y las de
+ *  Storage ya traen su dominio: solo a las primeras se les agrega el sitio. */
+export const abs = (path: string) =>
   path.startsWith("http") ? path : `${SITE.url}${path}`;
 
 /** El producto: nombre, fotos, precio y disponibilidad. */

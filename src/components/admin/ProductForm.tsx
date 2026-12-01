@@ -83,7 +83,7 @@ export default function ProductForm({ draft, onChange }: ProductFormProps) {
     setUploading(true);
     setUploadError(null);
     try {
-      const url = await uploadProductImage(file);
+      const url = await uploadProductImage(file, draft.slug);
       onChange({
         ...draft,
         images: [...draft.images, { src: url, fit: "cover" }],
