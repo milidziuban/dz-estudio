@@ -1,4 +1,5 @@
 import Collections from "../components/Collections";
+import Combos from "../components/Combos";
 import FeaturedProducts from "../components/FeaturedProducts";
 import Hero from "../components/Hero";
 import Newsletter from "../components/Newsletter";
@@ -11,10 +12,12 @@ export default function Home() {
     <>
       <Seo path="/" />
       <Hero />
+      {/* El catálogo va antes que cualquier texto de marca. Orden pedido por
+          Mili el 01/12/2026: por color, después combos, después regalos */}
+      <FeaturedProducts />
+      <Combos />
       {/* Diciembre: regalos por presupuesto. Fuera de fecha no renderiza nada */}
       <Regalos />
-      {/* El catálogo va antes que cualquier texto de marca */}
-      <FeaturedProducts />
       <Collections />
       <Values />
       {/* Sobre la marca: oculta por el momento a pedido */}

@@ -100,17 +100,13 @@ export function gruposPorAmbiente(productos: Product[]): Grupo[] {
 // ── Regalos de diciembre ───────────────────────────────────────────────────
 //
 // Los rangos se arman con el precio del panel: si un precio cambia, el
-// producto cambia de rango solo. Lo agotado no entra. Los combos son los
-// productos cuyo slug empieza con "combo-".
+// producto cambia de rango solo. Lo agotado no entra, y los combos (slug
+// "combo-") tampoco: van en su propia sección (`combosDisponibles`).
 
 export const REGALOS = {
   /** La sección se ve entre estas fechas (inclusive), hora de Argentina. */
   desde: "2026-12-01",
   hasta: "2026-12-24",
-  /** Último día para pedir con envío a todo el país y llegar antes del 25. */
-  limiteEnvio: "2026-12-16",
-  /** Último día para pedir y retirar en el depósito. */
-  limiteRetiro: "2026-12-23",
   /** Topes de los dos primeros rangos */
   topeChico: 10000,
   topeMedio: 30000,
@@ -127,23 +123,13 @@ export function regalosVisibles(hoy = hoyEnArgentina()): boolean {
   return hoy >= REGALOS.desde && hoy <= REGALOS.hasta;
 }
 
-/** "miércoles 16 de diciembre" */
-export function fechaLarga(iso: string): string {
-  const [y, m, d] = iso.split("-").map(Number);
-  const fecha = new Date(Date.UTC(y, m - 1, d, 12));
-  const parte = (opciones: Intl.DateTimeFormatOptions) =>
-    fecha.toLocaleDateString("es-AR", { ...opciones, timeZone: "UTC" });
-  // Armado a mano: el formato completo de es-AR mete una coma después del día
-  return `${parte({ weekday: "long" })} ${d} de ${parte({ month: "long" })}`;
-}
 
 export function esCombo(product: Product): boolean {
   return product.slug.startsWith("combo-");
 }
 
 export function gruposDeRegalo(productos: Product[]): Grupo[] {
-  const disponibles = productos.filter((p) => !productoAgotado(p));
-  const sueltos = disponibles.filter((p) => !esCombo(p));
+  const sueltos = productos.filter((p) => !productoAgotado(p) && !esCombo(p));
   const porPrecio = (a: Product, b: Product) => a.price - b.price;
 
   return [
@@ -163,12 +149,13 @@ export function gruposDeRegalo(productos: Product[]): Grupo[] {
         .filter((p) => p.price > REGALOS.topeChico && p.price <= REGALOS.topeMedio)
         .sort(porPrecio),
     },
-    {
-      id: "combos",
-      titulo: "Combos",
-      acento: "armados",
-      acentoClase: "text-orange-ink",
-      productos: disponibles.filter(esCombo).sort(porPrecio),
-    },
   ].filter((g) => g.productos.length > 0);
+}
+
+/** Los combos armados (slug `combo-`), con stock, del más barato al más caro.
+ *  Tienen su propia sección en la home, entre el catálogo y los regalos. */
+export function combosDisponibles(productos: Product[]): Product[] {
+  return productos
+    .filter((p) => esCombo(p) && !productoAgotado(p))
+    .sort((a, b) => a.price - b.price);
 }
