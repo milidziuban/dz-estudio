@@ -39,9 +39,9 @@ export const CATEGORY_INTRO: Record<
   TiendaCategory,
   {
     colorB: ColorToken;
-    /** Sin precio: Collections le suma "· $X" o "· desde $X" con lo que
-     *  diga la base. */
-    tagLabel: string;
+    /** Cómo se cuenta (singular, plural). La cantidad y el precio los pone
+     *  Collections con lo que diga la base: "7 modelos · desde $23.500". */
+    unidad: [string, string];
     description: string;
     image: string;
     imageAlt: string;
@@ -53,9 +53,9 @@ export const CATEGORY_INTRO: Record<
 > = {
   almohadones: {
     colorB: "petroleo",
-    tagLabel: "3 modelos",
+    unidad: ["modelo", "modelos"],
     description:
-      "Fundas de 40x40 en rombos y rayas de dos colores. Llevando 2 o más, 10% de descuento.",
+      "Fundas de 40x40 en pana estampada: rombos, rayas y las estampas nuevas. Llevando 2 o más, 10% de descuento.",
     image: "/productos/almohadon-rayas-cama.webp",
     imageAlt: "Almohadones de rayas blanco y negro sobre una cama",
     imageFit: "cover",
@@ -64,7 +64,7 @@ export const CATEGORY_INTRO: Record<
   },
   individuales: {
     colorB: "orange",
-    tagLabel: "3 packs",
+    unidad: ["pack", "packs"],
     description:
       "Packs de dos individuales de 30x42, en gabardina impermeable. Los reversibles traen rayas de un lado y ondas del otro.",
     image: "/productos/individuales-reversibles-celeste-mesa.webp",
@@ -154,7 +154,8 @@ export const products: Product[] = [
     slug: "individuales-reversibles-celeste",
     name: "Individuales Reversibles Celeste · Pack x2 · 30 × 42 cm",
     category: "individuales",
-    colors: ["celeste", "orange"],
+    // El marrón no tiene color de marca: queda solo celeste (01/12)
+    colors: ["celeste"],
     price: 11600,
     description: REVERSIBLE_DESC.replace("COLORES", "celeste y marrón"),
     medidas: "30 x 42 cm cada uno · pack x2",

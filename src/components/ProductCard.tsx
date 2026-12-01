@@ -2,7 +2,12 @@ import { Link } from "react-router-dom";
 import { rutaDeProducto } from "../data/products";
 import { useStoreSettings } from "../hooks/useStoreSettings";
 import { formatPrice } from "../lib/format";
-import { comboBadge, DEFAULT_PROMOS, entraEnCombo } from "../lib/promos";
+import {
+  comboBadge,
+  DEFAULT_PROMOS,
+  entraEnCombo,
+  precioPorTransferencia,
+} from "../lib/promos";
 import { productoAgotado } from "../lib/stock";
 import type { Product } from "../types/product";
 import Card from "./Card";
@@ -21,6 +26,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   const promos = settings?.marketing.promos ?? DEFAULT_PROMOS;
   const conCombo =
     promos.combo.enabled && entraEnCombo(product.category);
+  const transferencia = precioPorTransferencia(product.price, promos);
 
   const [primary, secondary] = product.images;
   const soldOut = productoAgotado(product);
@@ -29,7 +35,9 @@ export default function ProductCard({ product }: ProductCardProps) {
     <Link
       to={rutaDeProducto(product)}
       className="group block rounded-2xl"
-      aria-label={`${product.name} — ${formatPrice(product.price)}`}
+      aria-label={`${product.name} — ${formatPrice(product.price)}${
+        transferencia ? `, ${formatPrice(transferencia)} por transferencia` : ""
+      }`}
     >
       <Card>
         <div className="relative aspect-square overflow-hidden">
@@ -63,6 +71,11 @@ export default function ProductCard({ product }: ProductCardProps) {
         <p className="font-mono text-sm uppercase tracking-wider text-ink/70">
           {formatPrice(product.price)}
         </p>
+        {transferencia !== null && (
+          <p className="font-mono text-[11px] uppercase tracking-widest text-ink/65">
+            {formatPrice(transferencia)} por transferencia
+          </p>
+        )}
         {product.variants && (
           <p className="font-mono text-[11px] uppercase tracking-widest text-ink/65">
             {product.variants.map((v) => v.label).join(" · ")}

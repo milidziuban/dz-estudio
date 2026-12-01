@@ -18,7 +18,11 @@ import { COLOR_HEX } from "../lib/colors";
 import { envioFrase } from "../lib/envio-texto";
 import { formatPrice } from "../lib/format";
 import { PLIEGO_PATH } from "../lib/pliego";
-import { comboBanner, DEFAULT_PROMOS } from "../lib/promos";
+import {
+  comboBanner,
+  DEFAULT_PROMOS,
+  precioPorTransferencia,
+} from "../lib/promos";
 import {
   avisoDeUnidades,
   topeDeCantidad,
@@ -166,6 +170,7 @@ export default function Producto() {
   const qtyEnRango = Math.min(qty, tope);
   // null si a esta categoría no le corre el combo
   const avisoCombo = comboBanner(product.category, promos);
+  const precioTransferencia = precioPorTransferencia(product.price, promos);
 
   const handleAdd = () => {
     addToCart(product.slug, variantId, qtyEnRango, tope);
@@ -239,8 +244,13 @@ export default function Producto() {
             <p className="mt-4 font-mono text-2xl font-medium tracking-wider">
               {formatPrice(product.price)}
             </p>
-            <p className="mt-1.5 font-mono text-xs uppercase tracking-widest text-ink/65">
-              {cuotas.label} ✦ 10% off por transferencia
+            {precioTransferencia !== null && (
+              <p className="mt-1.5 font-mono text-sm uppercase tracking-wider">
+                {formatPrice(precioTransferencia)} por transferencia
+              </p>
+            )}
+            <p className="mt-1 font-mono text-xs uppercase tracking-widest text-ink/65">
+              {cuotas.label}
             </p>
 
             {avisoCombo && (

@@ -6,6 +6,7 @@ import Footer from "./Footer";
 import Header from "./Header";
 import Marquee from "./Marquee";
 import PageLoader from "./PageLoader";
+import WhatsappFlotante from "./WhatsappFlotante";
 import { esRutaPliego } from "../lib/pliego";
 
 /** Chrome de la tienda: marquesina, header, footer y carrito.
@@ -35,6 +36,7 @@ export default function StoreLayout() {
         </main>
         <Footer />
       </div>
+      <WhatsappFlotante />
       <CartDrawer />
     </>
   );

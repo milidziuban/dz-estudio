@@ -12,8 +12,11 @@
   de DZ Estudio". Es una marca dentro de la tienda, con identidad propia
   (paleta "Acero y salvia", Manrope + IBM Plex Mono, logo con la P de hombros
   redondeados) y un sistema de marca aparte. Primer producto: Soporte 24 y sus
-  accesorios, todavía en prototipo. Vive en `/pliego` (sin marquesina), entra
-  al menú con su logotipo y tiene un bloque en la home. Constantes, medidas y
+  accesorios, todavía en prototipo. **Oculto desde el 01/12/2026: todavía no
+  se lanza.** No está en la home, el menú, el footer ni el sitemap, y las
+  rutas `/pliego` están comentadas (dan 404). El código sigue entero; cómo
+  volver a publicarlo, en el comentario de `src/lib/routes.ts`. No volver a
+  mostrarlo sin que Mili lo pida. Constantes, medidas y
   etapa del lanzamiento en `src/lib/pliego.ts`; colores `pliego-*` y fuentes
   `font-pliego*` en `tailwind.config.js`. Las reglas de diseño de DZ de este
   archivo no se aplican adentro de Pliego, y las de Pliego no salen de ahí.
@@ -123,7 +126,7 @@ Ejemplo: `Maximalismo, <em>editado</em>` donde `<em>` va en Instrument Serif ita
 5. **Checkout** — formulario en pasos: contacto → envío → pago (MP + transferencia)
 6. **Contacto** — form + Instagram + WhatsApp + email
 7. **Pedido** — seguimiento de una orden por número y mail
-8. **Pliego** (`/pliego`) — página de la línea de escritorio, sin marquesina:
+8. **Pliego** (`/pliego`, oculta desde el 01/12/2026) — página de la línea de escritorio, sin marquesina:
    portada, la base (Soporte 24), accesorios (con la tarjeta del Sistema
    completo), armador 3D y preguntas. Las medidas están solo
    en la ficha de cada pieza. Cada pieza tiene su ficha en `/pliego/<slug>`

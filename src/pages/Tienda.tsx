@@ -9,9 +9,15 @@ import {
 } from "../data/products";
 import { useProducts } from "../hooks/useProducts";
 import { cn } from "../lib/cn";
+import {
+  COLOR_HEX,
+  COLOR_LABEL,
+  COLOR_TEXT_HEX,
+  COLOR_TOKENS,
+} from "../lib/colors";
 import { productoAgotado } from "../lib/stock";
 import { productListJsonLd } from "../lib/structured-data";
-import type { TiendaCategory } from "../types/product";
+import type { ColorToken, Product, TiendaCategory } from "../types/product";
 
 type CategoriaActiva = TiendaCategory | "all";
 
@@ -24,14 +30,70 @@ const categoriaFromParam = (param: string | null): CategoriaActiva =>
 /** Las mismas tres entradas que la navbar. La categoría vive en la URL
  *  (`?categoria=`) y no en un estado local: un link compartido abre la tienda
  *  ya filtrada y el botón "atrás" deshace el filtro. */
-const CATEGORY_LINKS: { id: CategoriaActiva; label: string; to: string }[] = [
-  { id: "all", label: "Todo", to: "/tienda" },
-  ...CATEGORIAS.map((id) => ({
-    id,
-    label: CATEGORY_LABEL[id],
-    to: `/tienda?categoria=${id}`,
-  })),
+const CATEGORY_LINKS: { id: CategoriaActiva; label: string }[] = [
+  { id: "all", label: "Todo" },
+  ...CATEGORIAS.map((id) => ({ id, label: CATEGORY_LABEL[id] })),
 ];
+
+/** Opciones del filtro de color, en el orden del panel. Crema no es una
+ *  opción: es el fondo de casi todo el catálogo (Remolino, Tramos, las
+ *  lámparas) y "crema" devolvería media tienda. Tinta se ofrece como
+ *  "Blanco y negro", que es como se llaman esas rayas. El id es el que viaja
+ *  en la URL (`?color=rosa`). */
+type ColorFiltro = {
+  id: string;
+  label: string;
+  /** Los colores que tiene que tener el producto (alcanza con uno). */
+  tokens: ColorToken[];
+  /** Los puntitos del chip, en hex. */
+  muestra: string[];
+};
+
+/** Cómo se nombra un color en la tienda cuando no es como en el panel.
+ *  `orange` es el naranja de la marca, pero en el catálogo marca los rojos
+ *  y el bordó (Meandro, Rombo Rosa, Lámpara Roja, Rosa y Rojo): la clienta
+ *  busca "rojo", y el puntito va en la variante oscura, que se parece más
+ *  a esas telas que el naranja pleno. Decidido por Mili el 01/12. */
+const EN_LA_TIENDA: Partial<
+  Record<ColorToken, Omit<ColorFiltro, "tokens">>
+> = {
+  orange: { id: "rojo", label: "Rojo", muestra: [COLOR_TEXT_HEX.orange] },
+  ink: {
+    id: "blanco-y-negro",
+    label: "Blanco y negro",
+    muestra: [COLOR_HEX.ink, COLOR_HEX.cream],
+  },
+};
+
+const COLOR_FILTROS: ColorFiltro[] = COLOR_TOKENS.filter(
+  (t) => t !== "cream",
+).map((t) => ({
+  tokens: [t],
+  ...(EN_LA_TIENDA[t] ?? {
+    id: COLOR_LABEL[t]
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, ""),
+    label: COLOR_LABEL[t],
+    muestra: [COLOR_HEX[t]],
+  }),
+}));
+
+const tieneColor = (product: Product, filtro: ColorFiltro) =>
+  product.colors.some((c) => filtro.tokens.includes(c));
+
+/** Arma el link de la tienda cambiando un solo parámetro y conservando el
+ *  otro: pasar de categoría no borra el color elegido, y al revés. */
+const tiendaHref = (
+  categoria: CategoriaActiva,
+  color: string | null,
+): string => {
+  const params = new URLSearchParams();
+  if (categoria !== "all") params.set("categoria", categoria);
+  if (color) params.set("color", color);
+  const query = params.toString();
+  return query ? `/tienda?${query}` : "/tienda";
+};
 
 type SortId = "destacados" | "novedades" | "precio-asc" | "precio-desc";
 
@@ -48,13 +110,32 @@ export default function Tienda() {
   const categoria = categoriaFromParam(searchParams.get("categoria"));
   const [sort, setSort] = useState<SortId>("destacados");
 
-  const visible = useMemo(() => {
-    // Pliego tiene su propia página: acá no aparece ni en "Todo".
+  // Pliego tiene su propia página: acá no aparece ni en "Todo".
+  const deLaCategoria = useMemo(() => {
     const textiles = products.filter(esDeLaTienda);
-    const filtered =
-      categoria === "all"
-        ? textiles
-        : textiles.filter((p) => p.category === categoria);
+    return categoria === "all"
+      ? textiles
+      : textiles.filter((p) => p.category === categoria);
+  }, [categoria, products]);
+
+  // Solo se ofrecen los colores que tiene al menos un producto de la
+  // categoría: un chip que no devuelve nada es un callejón sin salida.
+  const coloresDisponibles = useMemo(
+    () =>
+      COLOR_FILTROS.filter((f) => deLaCategoria.some((p) => tieneColor(p, f))),
+    [deLaCategoria],
+  );
+
+  // Un `?color=` que no existe o que no tiene productos en esta categoría
+  // (por ejemplo, después de cambiar de categoría) se ignora.
+  const colorActivo =
+    coloresDisponibles.find((f) => f.id === searchParams.get("color")) ??
+    null;
+
+  const visible = useMemo(() => {
+    const filtered = colorActivo
+      ? deLaCategoria.filter((p) => tieneColor(p, colorActivo))
+      : deLaCategoria;
 
     const sorted = [...filtered];
     switch (sort) {
@@ -78,7 +159,7 @@ export default function Tienda() {
       (a, b) => Number(productoAgotado(a)) - Number(productoAgotado(b)),
     );
     return sorted;
-  }, [categoria, sort, products]);
+  }, [deLaCategoria, colorActivo, sort]);
 
   return (
     <div className="px-5 py-12 sm:px-8 md:py-16 lg:px-12">
@@ -109,7 +190,7 @@ export default function Tienda() {
               return (
                 <Link
                   key={link.id}
-                  to={link.to}
+                  to={tiendaHref(link.id, colorActivo?.id ?? null)}
                   aria-current={selected ? "page" : undefined}
                   className={cn(
                     "rounded-full border px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-widest transition-colors",
@@ -154,6 +235,54 @@ export default function Tienda() {
             </div>
           </div>
         </div>
+
+        {/* Filtro por color: como la categoría, vive en la URL (`?color=`).
+            Tocar el color elegido lo saca. Con un solo color disponible no
+            hay nada que elegir y la fila no se muestra. */}
+        {coloresDisponibles.length > 1 && (
+          <nav
+            aria-label="Filtrar por color"
+            className="-mt-3 mb-8 flex flex-wrap items-center gap-2"
+          >
+            {coloresDisponibles.map((filtro) => {
+              const selected = colorActivo?.id === filtro.id;
+              return (
+                <Link
+                  key={filtro.id}
+                  to={tiendaHref(categoria, selected ? null : filtro.id)}
+                  aria-current={selected ? "true" : undefined}
+                  aria-label={
+                    selected
+                      ? `${filtro.label}, filtro activo. Tocá para sacarlo`
+                      : `Ver solo ${filtro.label.toLowerCase()}`
+                  }
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-full border py-1.5 pl-2 pr-3.5 font-mono text-[11px] font-medium uppercase tracking-widest transition-colors",
+                    selected
+                      ? "border-ink bg-ink text-cream"
+                      : "border-ink/25 bg-transparent text-ink hover:border-ink",
+                  )}
+                >
+                  <span aria-hidden="true" className="flex">
+                    {filtro.muestra.map((hex, i) => (
+                      <span
+                        key={hex}
+                        className={cn(
+                          "size-3.5 rounded-full ring-1",
+                          selected ? "ring-cream/40" : "ring-ink/20",
+                          i > 0 && "-ml-1.5",
+                        )}
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </span>
+                  {filtro.label}
+                  {selected && <span aria-hidden="true">✕</span>}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
 
         {isLoading ? (
           <p

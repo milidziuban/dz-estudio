@@ -15,8 +15,9 @@ const TAG_COLOR = {
 
 const CATEGORIES = TIENDA_CATEGORIES;
 
-/** " · $29.300" si todos cuestan lo mismo, " · desde $8.700" si no. */
-function precioDeCategoria(
+/** "7 modelos · desde $23.500", o "3 packs · $8.700" si todos cuestan lo
+ *  mismo. Vacío mientras carga el catálogo, para no mostrar un número viejo. */
+function rotuloDeCategoria(
   products: Product[],
   category: TiendaCategory,
 ): string {
@@ -24,11 +25,13 @@ function precioDeCategoria(
     .filter((p) => p.category === category)
     .map((p) => p.price);
   if (!precios.length) return "";
+  const [singular, plural] = CATEGORY_INTRO[category].unidad;
+  const cantidad = `${precios.length} ${precios.length === 1 ? singular : plural}`;
   const min = Math.min(...precios);
   const max = Math.max(...precios);
   return min === max
-    ? ` · ${formatPrice(min)}`
-    : ` · desde ${formatPrice(min)}`;
+    ? `${cantidad} · ${formatPrice(min)}`
+    : `${cantidad} · desde ${formatPrice(min)}`;
 }
 
 export default function Collections() {
@@ -59,7 +62,7 @@ export default function Collections() {
                 imageHeight={intro.imageHeight}
                 colorB={intro.colorB}
                 tagColor={TAG_COLOR[category]}
-                tagLabel={`${intro.tagLabel}${precioDeCategoria(products, category)}`}
+                tagLabel={rotuloDeCategoria(products, category)}
                 to={`/tienda?categoria=${category}`}
               />
             );

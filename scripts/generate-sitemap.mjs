@@ -36,7 +36,7 @@ const OUT = resolve(root, "dist/sitemap.xml");
 const STATIC_PAGES = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
   { path: "/tienda", changefreq: "daily", priority: "0.9" },
-  { path: "/pliego", changefreq: "weekly", priority: "0.8" },
+  // { path: "/pliego", ... } — Pliego oculto desde el 01/12/2026
   { path: "/contacto", changefreq: "monthly", priority: "0.5" },
 ];
 
@@ -68,8 +68,9 @@ async function slugsFromSupabase() {
 
   const rows = await res.json();
   // Pliego tiene sus fichas en /pliego/<slug>; el resto, en /producto/<slug>.
+  // Mientras Pliego esté oculto, sus fichas tampoco van.
   const slugs = rows
-    .filter((row) => row.slug)
+    .filter((row) => row.slug && row.category !== "pliego")
     .map((row) =>
       row.category === "pliego" ? `/pliego/${row.slug}` : `/producto/${row.slug}`,
     );

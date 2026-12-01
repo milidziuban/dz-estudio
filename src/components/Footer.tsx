@@ -6,7 +6,7 @@ import PaymentMethods from "./PaymentMethods";
 
 const navItems = [
   { label: "Tienda", to: "/tienda" },
-  { label: "Pliego", to: "/pliego" },
+  // { label: "Pliego", to: "/pliego" }, — oculto, ver lib/routes.ts
   // { label: "FAQ", to: "/faq" }, — oculta, ver lib/routes.ts
   { label: "Contacto", to: "/contacto" },
   { label: "Seguí tu pedido", to: "/pedido" },
@@ -27,8 +27,7 @@ export default function Footer() {
             className="h-6 w-auto"
           />
           <p className="mt-3 text-sm leading-relaxed text-cream/80">
-            Almohadones e individuales estampados, hechos en Argentina. Y
-            Pliego, la línea de escritorio.
+            Almohadones e individuales estampados, hechos en Argentina.
           </p>
         </div>
 

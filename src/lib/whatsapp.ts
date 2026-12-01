@@ -124,3 +124,16 @@ export function checkoutWhatsappUrl(
     ...(data.notas ? ["", `Nota: ${data.notas}`] : []),
   ]);
 }
+
+/**
+ * El botón flotante. En la ficha de un producto el mensaje lleva el link de
+ * esa ficha: WhatsApp lo muestra con la foto y del otro lado se sabe de qué
+ * producto es la consulta sin preguntar.
+ */
+export function ayudaWhatsappUrl(productoUrl?: string): string {
+  return build(
+    productoUrl
+      ? ["¡Hola DZ Estudio! Tengo una consulta sobre este producto:", productoUrl]
+      : ["¡Hola DZ Estudio! ¿Me ayudás a elegir?"],
+  );
+}

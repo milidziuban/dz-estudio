@@ -149,3 +149,9 @@ export function metaPurchase(orderId: string, items: PixelItem[], value: number)
     eventID: orderId,
   });
 }
+
+/** Alguien abrió WhatsApp desde la tienda. `Contact` es el evento estándar de
+ *  Meta para eso: sirve para armar públicos con quien consultó y no compró. */
+export function metaContact() {
+  track("Contact", {});
+}

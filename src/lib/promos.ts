@@ -161,6 +161,19 @@ export function transferLabel(config: PromoConfig): string {
   return `${config.transferencia.percent}% pagando por transferencia`;
 }
 
+/** Precio de una unidad pagando por transferencia, para la grilla y la ficha.
+ *  Redondea igual que `bestDiscount`, así lo que se anuncia es lo que después
+ *  cobra el checkout. null = la promo está apagada. */
+export function precioPorTransferencia(
+  price: number,
+  config: PromoConfig,
+): number | null {
+  if (!config.transferencia.enabled || config.transferencia.percent <= 0) {
+    return null;
+  }
+  return price - Math.round(price * (config.transferencia.percent / 100));
+}
+
 export type AppliedDiscount = {
   id: string;
   label: string;

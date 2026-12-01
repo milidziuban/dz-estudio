@@ -16,8 +16,12 @@ export const pageLoaders = {
   // faq: () => import("../pages/Faq"),
   contacto: () => import("../pages/Contacto"),
   pedido: () => import("../pages/Pedido"),
-  pliego: () => import("../pages/Pliego"),
-  pliegoPieza: () => import("../pages/PliegoPieza"),
+  // Pliego oculto desde el 01/12/2026: todavía no se lanza. El código queda
+  // entero (páginas, componentes, lib/pliego.ts); para volver a publicarlo,
+  // descomentar esto, las rutas de App.tsx, el link del menú (Header y
+  // Footer), el bloque de la home y la entrada del sitemap.
+  // pliego: () => import("../pages/Pliego"),
+  // pliegoPieza: () => import("../pages/PliegoPieza"),
   notFound: () => import("../pages/NotFound"),
 };
 
@@ -45,7 +49,6 @@ type PageKey = keyof typeof pageLoaders;
  *  inicial, no hay nada que precargar. */
 function pageFor(pathname: string): PageKey | null {
   if (pathname.startsWith("/producto/")) return "producto";
-  if (pathname.startsWith("/pliego/")) return "pliegoPieza";
   switch (pathname) {
     case "/tienda":
       return "tienda";
@@ -59,8 +62,6 @@ function pageFor(pathname: string): PageKey | null {
       return "contacto";
     case "/pedido":
       return "pedido";
-    case "/pliego":
-      return "pliego";
     default:
       return null;
   }

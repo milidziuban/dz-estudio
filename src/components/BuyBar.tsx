@@ -25,6 +25,8 @@ export default function BuyBar({
   return (
     <div
       aria-hidden={!visible}
+      // Lo lee WhatsappFlotante para subirse mientras la barra está a la vista
+      data-buybar={visible ? "visible" : "oculta"}
       className={cn(
         "fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-cream/95 backdrop-blur transition-transform duration-300 md:hidden",
         visible ? "translate-y-0" : "translate-y-full",

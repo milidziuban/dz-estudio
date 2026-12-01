@@ -3,7 +3,7 @@ import { useCart } from "../hooks/useCart";
 import { useHideOnScroll } from "../hooks/useHideOnScroll";
 import { cartCount } from "../lib/cart";
 import { cn } from "../lib/cn";
-import PliegoLinkMenu from "./pliego/PliegoLinkMenu";
+// import PliegoLinkMenu from "./pliego/PliegoLinkMenu"; — Pliego oculto, ver lib/routes.ts
 
 const NAV_LINKS: { label: string; short?: string; to: string }[] = [
   { label: "Todo", to: "/tienda" },
@@ -71,7 +71,6 @@ export default function Header({ conMarquesina = true }: HeaderProps) {
                     {link.label}
                   </Link>
                 ))}
-                <PliegoLinkMenu />
               </div>
             </nav>
 
@@ -131,7 +130,6 @@ export default function Header({ conMarquesina = true }: HeaderProps) {
             {link.short ?? link.label}
           </Link>
         ))}
-        <PliegoLinkMenu mobile />
       </nav>
     </>
   );

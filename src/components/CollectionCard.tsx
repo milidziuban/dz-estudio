@@ -51,9 +51,11 @@ export default function CollectionCard({
       </Link>
 
       <div className="flex flex-1 flex-col gap-3 p-6">
-        <Tag color={tagColor} className="self-start">
-          {tagLabel}
-        </Tag>
+        {tagLabel && (
+          <Tag color={tagColor} className="self-start">
+            {tagLabel}
+          </Tag>
+        )}
         <h3 className="text-2xl font-bold">
           <em
             className="font-serif font-normal italic"

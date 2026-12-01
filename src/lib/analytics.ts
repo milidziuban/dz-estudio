@@ -11,6 +11,7 @@ import type { Product, ProductVariant } from "../types/product";
 import {
   initMetaPixel,
   metaAddToCart,
+  metaContact,
   metaInitiateCheckout,
   metaPageView,
   metaPurchase,
@@ -59,6 +60,13 @@ export function trackPageView(path: string) {
 function trackEvent(name: string, params: Record<string, unknown>) {
   if (!GA_ID || typeof window.gtag !== "function") return;
   window.gtag("event", name, params);
+}
+
+/** Click en un botón de WhatsApp. `origen` dice cuál (hoy, "flotante"): si
+ *  mañana se mide también el link del pie, en GA4 se separan. */
+export function trackContact(origen: string) {
+  trackEvent("contact", { method: "whatsapp", origen });
+  metaContact();
 }
 
 // ── E-commerce ────────────────────────────────────────────────
