@@ -25,6 +25,8 @@ export function entraEnCombo(category: Category): category is TiendaCategory {
 const COMBO_NOUN: Record<TiendaCategory, { singular: string; plural: string }> = {
   almohadones: { singular: "almohadón", plural: "almohadones" },
   individuales: { singular: "pack", plural: "packs" },
+  manteles: { singular: "mantel", plural: "manteles" },
+  lamparas: { singular: "lámpara", plural: "lámparas" },
 };
 
 export const COMBO_PROMO = {

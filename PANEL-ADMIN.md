@@ -33,6 +33,11 @@ supabase/migrations/20260911142100_aviso_de_pedido_nuevo.sql
 supabase/migrations/20260911220000_registro_de_produccion.sql
 supabase/migrations/20260912201842_cupon_en_el_checkout.sql
 supabase/migrations/20260929022440_envio_nacional_y_precios.sql
+supabase/migrations/20261107030745_envio_7500_sin_gratis.sql
+supabase/migrations/20261107032019_envio_rebajado_y_mantel.sql
+supabase/migrations/20261107032929_individuales_precio_anterior.sql
+supabase/migrations/20261125003443_publicidad_meta.sql
+supabase/migrations/20261125004731_instagram_en_el_panel.sql
 ```
 
 `catalogo_tiendanube` deja el esquema de `products` como lo espera el código
@@ -65,7 +70,17 @@ desde el principio. `cupon_en_el_checkout`: el trigger de las
 órdenes aprende a validar y aplicar el cupón, y `get_order_tracking` devuelve
 si el envío va sin cargo.
 
-`envio_nacional_y_precios` (28/09/2026) es la última: suma el método
+`individuales_precio_anterior` (07/11/2026) es la última: los individuales
+vuelven a $11.600 y $8.700. En /admin/precios van a mostrar "Sugerido" con el 30%
+de envío: es esperable, el precio se eligió a mano.
+
+`envio_rebajado_y_mantel` (07/11/2026): el envío vuelve a $15.000
+fijos y desde $50.000 baja a $7.500 (`costoRebajado`) en vez de a cero, en el
+trigger de las órdenes y en la configuración. **Se corre DESPUÉS de desplegar el
+código.** `envio_7500_sin_gratis`, del mismo día, bajó los precios (el envío
+dentro del precio pasa del 44% al 30%).
+
+`envio_nacional_y_precios` (28/09/2026) suma el método
 `envio-nacional` al CHECK de `orders`, lo carga en `store_settings` a $15.000
 fijos con envío gratis desde $50.000, apaga "a coordinar" (sin borrarlo),
 cambia la frase de envío de la marquesina y sube los seis precios (cada
@@ -170,8 +185,8 @@ Estos cambios se ven en el sitio sin deploy:
 - **Productos**: precio, fichas, fotos, variantes, prender y apagar, y si
   una línea controla stock o no. El número de unidades no: eso se mueve en
   Distribución.
-- **Métodos de envío**: nombre, aclaración, costo, cuáles se ofrecen y desde qué
-  monto el envío es gratis. El checkout los lee de `store_settings`. Correo
+- **Métodos de envío**: nombre, aclaración, costo, cuáles se ofrecen, desde qué
+  monto el envío baja y a cuánto. El checkout los lee de `store_settings`. Correo
   Argentino cotiza en vivo por código postal (edge function `shipping-quote`,
   ver `supabase/functions/README.md` para cargar las credenciales de
   MiCorreo); Andreani todavía es costo fijo porque su API pide credenciales
@@ -263,11 +278,59 @@ Realtime requiere la migración `20260819170000_notificaciones_ventas.sql`
 tenga habilitado — viene prendido por default, pero si algún proyecto lo
 desactivó a mano hay que prenderlo en **Database → Replication**.
 
+## Instagram
+
+`/admin/instagram` junta los números de @dzestudio_ y un informe: conclusiones,
+qué hacer y qué no, ideas con un botón que las pasa a Contenido y redes, y
+competencia. **No se actualiza solo**: es una lectura con fecha.
+
+Vive en `ig_posts`, `ig_diario`, `ig_publico` e `ig_informes`, que solo lee
+quien es admin. Para hacer una lectura nueva: sacar los números de Meta Business
+Suite (Estadísticas → Contenido, Resultados y Público), cargarlos con upsert y
+sumar una fila a `ig_informes` con la fecha del día; la pantalla muestra la
+última. La forma del json está en `src/types/instagram.ts`. Los datos van a la
+base y nunca al repositorio.
+
+## Publicidad (los anuncios de Meta)
+
+`/admin/publicidad` muestra en limpio lo que está en el Administrador de
+anuncios: cuánto se gastó, cuánta gente entró a la tienda por eso, qué costó
+cada visita, a quién se le mostró y qué hizo esa gente adentro de la tienda.
+Solo lee: crear, pausar o cambiar un anuncio se sigue haciendo en Instagram.
+
+Los números viven en cuatro tablas (`meta_campanas`, `meta_diario`,
+`meta_publico`, `meta_sync`) que llena la Edge Function `meta-ads`. La
+migración `publicidad_meta` las crea; la primera carga (24/11/2026) se hizo
+aparte, porque el repositorio es público. El cruce con la tienda sale de `utm_campaign`: Meta
+firma cada visita con el id de la campaña.
+
+### Conectar la cuenta, una sola vez
+
+Hasta hacer esto la pantalla funciona, pero queda con los números del 24/11.
+
+1. **La app.** Entrar a [developers.facebook.com/apps](https://developers.facebook.com/apps)
+   → *Crear app*. Elegir el caso de uso de la **API de marketing** y, cuando pida
+   el portfolio comercial, **diseño industrial**. Nombre: "Panel DZ". No hace
+   falta publicarla ni mandarla a revisión: lee una cuenta propia.
+2. **El usuario del sistema.** [Configuración del negocio](https://business.facebook.com/latest/settings/system_users)
+   → *Usuarios del sistema* → *Agregar*. Nombre: "panel-dz", rol **Empleado**.
+3. **Los permisos.** En ese usuario → *Asignar activos*: la cuenta publicitaria
+   **1021137270760625** con **Ver rendimiento** y nada más, y la app "Panel DZ".
+4. **La clave.** En el mismo usuario → *Generar token*: app "Panel DZ", que
+   caduque **nunca**, y tildar solo **ads_read**. Copiarla: se muestra una vez.
+5. **Guardarla.** Supabase → el proyecto → *Edge Functions* → *Secrets* →
+   agregar `META_ADS_TOKEN` con la clave. No va en el código, ni en Vercel, ni
+   en un mensaje.
+6. Entrar a `/admin/publicidad`: se actualiza sola al abrirla.
+
+Si algún día dice "No se pudo actualizar", abajo está el motivo que dio Meta;
+casi siempre es la clave vencida o borrada, y se repiten los pasos 4 y 5.
+
 ## Estructura
 
 ```
 src/pages/admin/          Inicio, Estadisticas, Productos, Ventas, Clientes,
-                          Descuentos, Contenido, Marketing, MetodosPago,
+                          Descuentos, Contenido, Instagram, Publicidad, Marketing, MetodosPago,
                           MetodosEnvio, Distribucion, Login
 src/components/admin/     Layout, sidebar, tablas, drawers, gráfico, guard
 src/hooks/                useAdminAuth, useAdminOrders, useAdminProducts,

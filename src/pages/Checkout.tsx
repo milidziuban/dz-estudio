@@ -13,7 +13,14 @@ import { useCart } from "../hooks/useCart";
 import { useInstallments } from "../hooks/useInstallments";
 import { useProducts } from "../hooks/useProducts";
 import { useShippingQuote } from "../hooks/useShippingQuote";
-import { stashPurchase, trackBeginCheckout } from "../lib/analytics";
+import {
+  stashPurchase,
+  trackBeginCheckout,
+  trackCheckoutDatos,
+  trackCheckoutEnvio,
+  trackCheckoutError,
+  trackOrderCreated,
+} from "../lib/analytics";
 import { cartSubtotal, resolveCartItems } from "../lib/cart";
 import {
   checkoutSchema,
@@ -200,9 +207,10 @@ export default function Checkout() {
     else resetField("envio");
   };
 
-  // Con una sola forma de envío —hoy, el envío a todo el país, con "a
-  // coordinar" y las transportistas apagadas— no hay nada que elegir: queda marcada y la clienta no se come
-  // un "Elegí cómo lo recibís" por una lista de una.
+  // Con una sola forma de envío —con las transportistas apagadas y sin el
+  // envío a coordinar de Santa Fe Capital— no hay nada que elegir: queda
+  // marcada y la clienta no se come un "Elegí cómo lo recibís" por una lista
+  // de una.
   const unicaFormaDeEnvio =
     opcionesDeEnvio.length === 1 ? opcionesDeEnvio[0].id : null;
   useEffect(() => {
@@ -236,24 +244,34 @@ export default function Checkout() {
   const isQuoting = (option: (typeof shippingOptions)[number]) =>
     option.mode === "vivo" && cpCompleto && (quote.isLoading || quote.isFetching);
 
-  // Envío gratis a partir del monto configurado (null = sin envío gratis)
-  const envioGratis =
+  // El envío baja a `costoRebajado` a partir del monto configurado (null = sin
+  // rebaja; 0 = gratis).
+  const llegaALaRebaja =
     envios.freeShippingFrom !== null && subtotal >= envios.freeShippingFrom;
   // El cupón de envío gratis va sobre la línea de envío, no sobre los
   // productos: con él, hasta el envío a coordinar es sin cargo.
   const envioGratisPorCupon = cupon?.kind === "free-shipping";
-  // Cuánto falta para el envío gratis. Solo tiene sentido si hay alguna
-  // opción que se cobre: con retiro y "a coordinar" no hay nada que ahorrar.
+  // Cuánto falta para la rebaja. Solo tiene sentido si hay alguna opción que
+  // se cobre: con retiro y "a coordinar" no hay nada que ahorrar.
   const cobraAlgunEnvio = opcionesDeEnvio.some(
     (option) => !esACoordinar(option) && option.cost > 0,
   );
-  const faltaParaGratis =
+  const faltaParaRebaja =
     cobraAlgunEnvio &&
     !envioGratisPorCupon &&
     envios.freeShippingFrom !== null &&
-    !envioGratis
+    !llegaALaRebaja
       ? envios.freeShippingFrom - subtotal
       : null;
+  // Cuánto menos se paga de envío al llegar a la rebaja: se mide contra el
+  // envío más caro que se cobre, que es el que la clienta vería.
+  const ahorroEnvio =
+    Math.max(
+      0,
+      ...opcionesDeEnvio
+        .filter((option) => !esACoordinar(option))
+        .map((option) => option.cost),
+    ) - envios.costoRebajado;
 
   /** Cuánto sale el envío. `null` = a coordinar: todavía no lo sabemos, no
    *  se muestra ningún número y no entra en el total. */
@@ -262,8 +280,8 @@ export default function Checkout() {
       ? 0
       : esACoordinar(option)
         ? null
-        : envioGratis
-          ? 0
+        : llegaALaRebaja
+          ? Math.min(liveCostFor(option) ?? option.cost, envios.costoRebajado)
           : (liveCostFor(option) ?? option.cost);
 
   /** Lo que va a la derecha de cada opción. Nunca "$0" ni "Gratis" para el
@@ -271,7 +289,7 @@ export default function Checkout() {
    *  cotizan en vivo no muestran número hasta tener el código postal: el de
    *  respaldo del panel se usa solo si la cotización falla. */
   const priceLabel = (option: (typeof shippingOptions)[number]): string => {
-    if (option.mode === "vivo" && !cpCompleto && !envioGratis) {
+    if (option.mode === "vivo" && !cpCompleto && !llegaALaRebaja) {
       return "Según tu CP";
     }
     if (isQuoting(option)) return "Calculando…";
@@ -366,7 +384,14 @@ export default function Checkout() {
     }
     const fields = STEP_FIELDS[step];
     const valid = fields ? await trigger(fields, { shouldFocus: true }) : true;
-    if (valid) setStep(target);
+    if (!valid) return;
+    // Cada paso que se pasa hacia adelante queda medido: es lo que dice dónde
+    // se queda la gente que empieza el checkout y no compra.
+    if (step === 1 && target >= 2) trackCheckoutDatos(resolved, subtotal);
+    if (step <= 2 && target === 3) {
+      trackCheckoutEnvio(resolved, subtotal, envioSel ?? "sin-elegir");
+    }
+    setStep(target);
   };
 
   const onSubmit = async (data: CheckoutData) => {
@@ -435,11 +460,14 @@ export default function Checkout() {
       });
 
       if (error) {
-        setSubmitError(errorDePedido(error));
+        const problema = errorDePedido(error);
+        trackCheckoutError(problema.titulo);
+        setSubmitError(problema);
         return;
       }
 
       ordenGuardada.current = { id: orderId, huella };
+      trackOrderCreated(resolved, total, data.pago, data.envio);
     }
 
     // El pedido queda guardado para medir la compra en la pantalla de gracias:
@@ -469,6 +497,7 @@ export default function Checkout() {
       );
 
       if (fnError || !pref?.init_point) {
+        trackCheckoutError("No conectó con Mercado Pago");
         setSubmitError({
           titulo: "No pudimos conectar con Mercado Pago",
           ayuda:
@@ -685,15 +714,33 @@ export default function Checkout() {
                     <p className="mb-3 mt-8 font-mono text-xs font-medium uppercase tracking-widest">
                       ✧ ¿Cómo lo recibís?
                     </p>
-                    {envioGratis && (
+                    {llegaALaRebaja && (
                       <p className="mb-3 rounded-xl bg-verde/20 px-4 py-3 text-xs leading-relaxed">
-                        ✦ Tu compra tiene <strong>envío gratis</strong>.
+                        ✦ Tu compra tiene{" "}
+                        <strong>
+                          {envios.costoRebajado > 0
+                            ? `envío a ${formatPrice(envios.costoRebajado)}`
+                            : "envío gratis"}
+                        </strong>
+                        .
                       </p>
                     )}
-                    {faltaParaGratis !== null && (
+                    {faltaParaRebaja !== null &&
+                      (envios.costoRebajado === 0 || ahorroEnvio > 0) && (
                       <p className="mb-3 rounded-xl bg-white px-4 py-3 text-xs leading-relaxed">
-                        ✦ Sumá {formatPrice(faltaParaGratis)} más y el envío
-                        es <strong>gratis</strong>.
+                        ✦ Agregando {formatPrice(faltaParaRebaja)} más,{" "}
+                        {envios.costoRebajado > 0 ? (
+                          <>
+                            pagás{" "}
+                            <strong>{formatPrice(envios.costoRebajado)}</strong>{" "}
+                            de envío
+                          </>
+                        ) : (
+                          <>
+                            el envío es <strong>gratis</strong>
+                          </>
+                        )}
+                        .
                       </p>
                     )}
                     <div className="space-y-3">

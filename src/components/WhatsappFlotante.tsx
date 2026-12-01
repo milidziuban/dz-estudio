@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { trackContact } from "../lib/analytics";
 import { cn } from "../lib/cn";
 import { esRutaPliego } from "../lib/pliego";
 import { SITE } from "../lib/site";
@@ -37,7 +36,8 @@ export default function WhatsappFlotante() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="¿Te ayudo a elegir? Escribinos por WhatsApp"
-      onClick={() => trackContact("flotante")}
+      // El click lo mide Analytics.tsx, que escucha todos los links a
+      // WhatsApp de la tienda (GA4 `contact`, pixel `Contact` y la base).
       className={cn(
         "fixed right-4 z-40 flex items-center rounded-full bg-ink text-cream",
         "font-mono text-[11px] font-medium uppercase tracking-widest",

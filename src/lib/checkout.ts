@@ -37,13 +37,13 @@ export const PROVINCIAS = [
  *    de pasarle el costo a la clienta. */
 export type ShippingMode = "fijo" | "vivo" | "a-coordinar";
 
-/** Envío a todo el país (28/09/2026): costo fijo, y gratis cuando el
- *  subtotal —antes de descuentos— llega a este monto. El envío real sale
- *  ~$22.000: la diferencia la pone la tienda y va repartida en el precio de
- *  los productos. En la base los carga la migración
- *  `envio_nacional_y_precios`; estos son el respaldo. */
+/** Envío a todo el país: costo fijo, y baja a `ENVIO_REBAJADO_COSTO` cuando el
+ *  subtotal —antes de descuentos— llega a `ENVIO_REBAJA_DESDE` (desde noviembre
+ *  de 2026; antes bajaba a cero). En la base está en `store_settings.envios`;
+ *  estos son el respaldo. */
 export const ENVIO_NACIONAL_COSTO = 15000;
-export const ENVIO_GRATIS_DESDE = 50000;
+export const ENVIO_REBAJADO_COSTO = 7500;
+export const ENVIO_REBAJA_DESDE = 50000;
 /** Lo que le cuesta de verdad a la tienda despachar un pedido. Es solo del
  *  panel —la clienta nunca lo ve—: con esto la ganancia de Inicio descuenta
  *  lo que la tienda pone de envío en cada orden enviada. Se edita en
@@ -51,6 +51,11 @@ export const ENVIO_GRATIS_DESDE = 50000;
 export const ENVIO_COSTO_REAL = 22000;
 
 // Métodos de envío.
+//
+// 15/11/2026 — "a coordinar" vuelve, pero solo para Santa Fe Capital: la
+// clienta elige la opción y se arregla por WhatsApp (día, horario y costo).
+// Se reusa el mismo id para no tocar el CHECK de la base, la RPC ni el mail;
+// el esquema de abajo exige que la provincia sea Santa Fe.
 //
 // 28/09/2026 — Entra "envio-nacional" a costo fijo y "a coordinar" se apaga.
 // No se borra: hay pedidos viejos con ese método y el CHECK de la base lo
@@ -74,18 +79,18 @@ export const SHIPPING_OPTIONS = [
   {
     id: "envio-nacional",
     label: "Envío a todo el país",
-    detail: `Costo fijo, sin importar a dónde va · gratis desde ${formatPrice(ENVIO_GRATIS_DESDE)}`,
+    detail: `Costo fijo, sin importar a dónde va · a ${formatPrice(ENVIO_REBAJADO_COSTO)} desde ${formatPrice(ENVIO_REBAJA_DESDE)}`,
     mode: "fijo",
     cost: ENVIO_NACIONAL_COSTO,
     enabled: true,
   },
   {
     id: "envio-a-coordinar",
-    label: "Envío a coordinar",
-    detail: "Te escribimos por WhatsApp con el costo antes de despachar",
+    label: "Envío dentro de Santa Fe Capital",
+    detail: "Te escribimos por WhatsApp y coordinamos día, horario y costo",
     mode: "a-coordinar",
     cost: 0,
-    enabled: false,
+    enabled: true,
   },
   {
     id: "andreani-sucursal",
@@ -264,6 +269,22 @@ export const checkoutSchema = z
       (PROVINCIAS as readonly string[]).includes(valor("provincia")),
       "Elegí tu provincia",
     );
+    // El envío a coordinar es solo para Santa Fe Capital. La ciudad es texto
+    // libre ("Santa Fe", "Santa Fe Capital", "SF"…) y no se puede chequear
+    // bien; la provincia sí, y frena el error más probable: elegirla desde
+    // otra punta del país porque no muestra precio.
+    if (
+      data.envio === "envio-a-coordinar" &&
+      valor("provincia") &&
+      valor("provincia") !== "Santa Fe"
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["envio"],
+        message:
+          "Esa opción es solo para Santa Fe Capital. Para el resto del país, elegí el envío a todo el país",
+      });
+    }
     // El código postal es lo primero que se pide en el paso 2 —con él se
     // cotiza el envío—, así que el mensaje tiene que servir con el campo
     // todavía vacío.

@@ -37,13 +37,14 @@ type ProductRow = {
   images: ProductImage[];
   in_stock: boolean;
   stock: number | null;
+  visible: boolean;
 };
 
 /** Lo que la tienda necesita de `products`. Tiene que coincidir con el
  *  `grant select (…) to anon` de la base: pedir una columna de más falla, y
  *  la tienda se cae al catálogo espejo. */
 // prettier-ignore
-const COLUMNAS_PUBLICAS = "id,slug,name,category,colors,price,description,medidas,peso,peso_gramos,material,cuidados,variants,images,in_stock,stock,orden";
+const COLUMNAS_PUBLICAS = "id,slug,name,category,colors,price,description,medidas,peso,peso_gramos,material,cuidados,variants,images,in_stock,stock,orden,visible";
 
 function mapVariant(row: ProductVariantRow): ProductVariant {
   return {
@@ -73,8 +74,11 @@ function mapRow(row: ProductRow): Product {
     images: row.images,
     inStock: row.in_stock,
     stock: row.stock ?? null,
+    visible: row.visible,
   };
 }
+
+const conFotos = (product: Product) => product.images.length > 0;
 
 export function useProducts() {
   return useQuery({
@@ -94,7 +98,10 @@ export function useProducts() {
           .order("orden")
           .order("id", { ascending: false });
         if (error) throw error;
-        if (data?.length) return (data as ProductRow[]).map(mapRow);
+        // Un producto sin fotos no se publica: queda cargado en el panel y
+        // aparece en la tienda recién cuando se le sube la primera foto.
+        if (data?.length)
+          return (data as ProductRow[]).map(mapRow).filter(conFotos);
       } catch (error) {
         // Sin Supabase configurado (o sin la migración corrida) la tienda
         // igual muestra el catálogo espejo de Tienda Nube.
@@ -103,7 +110,7 @@ export function useProducts() {
           error,
         );
       }
-      return localCatalog;
+      return localCatalog.filter(conFotos);
     },
     retry: false,
     staleTime: 5 * 60 * 1000,

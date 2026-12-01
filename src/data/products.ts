@@ -14,11 +14,19 @@ import { PLIEGO_PATH } from "../lib/pliego";
 export const CATEGORY_LABEL: Record<Category, string> = {
   almohadones: "Almohadones",
   individuales: "Individuales",
+  manteles: "Manteles",
+  lamparas: "Lámparas",
   pliego: "Pliego",
 };
 
-/** Las categorías que se filtran en /tienda y se presentan en la home. */
-export const TIENDA_CATEGORIES: TiendaCategory[] = ["almohadones", "individuales"];
+/** Las categorías que se filtran en /tienda. En la home solo salen las que
+ *  tienen portada en CATEGORY_INTRO. */
+export const TIENDA_CATEGORIES: TiendaCategory[] = [
+  "almohadones",
+  "individuales",
+  "manteles",
+  "lamparas",
+];
 
 /** true si el producto va en la tienda común. Los de Pliego no: se venden
  *  desde /pliego. */
@@ -34,8 +42,10 @@ export function rutaDeProducto(product: Pick<Product, "category" | "slug">): str
     : `${PLIEGO_PATH}/${product.slug}`;
 }
 
-/** Copy y foto de portada de cada categoría para la home. */
-export const CATEGORY_INTRO: Record<
+/** Copy y foto de portada de cada categoría para la home. Una categoría sin
+ *  entrada acá no aparece en la home (Manteles, hasta que tenga foto de
+ *  portada propia). */
+export const CATEGORY_INTRO: Partial<Record<
   TiendaCategory,
   {
     colorB: ColorToken;
@@ -50,7 +60,7 @@ export const CATEGORY_INTRO: Record<
     imageWidth: number;
     imageHeight: number;
   }
-> = {
+>> = {
   almohadones: {
     colorB: "petroleo",
     unidad: ["modelo", "modelos"],
@@ -87,7 +97,7 @@ export const products: Product[] = [
     name: "Almohadón Rombo Rosa · 40 × 40 cm",
     category: "almohadones",
     colors: ["pink", "orange"],
-    price: 29300,
+    price: 23500,
     description:
       "Rombos rosas y bordó sobre pana. La estampa ya la pone el almohadón: el resto del sillón puede quedarse tranquilo. Funda con solapa, se saca para lavar, relleno incluido.",
     medidas: "40 x 40 cm (aprox.)",
@@ -109,7 +119,7 @@ export const products: Product[] = [
     name: "Almohadón Rayas Blanco y Negro · 40 × 40 cm",
     category: "almohadones",
     colors: ["ink", "cream"],
-    price: 29300,
+    price: 23500,
     description:
       "Rayas negras sobre crudo, en pana. El único de la serie que no discute con nada: va con los rombos, va solo y va sobre cualquier color de sillón. Si estás armando de a dos, este es la mitad tranquila del par. Funda con solapa, se saca para lavar, relleno incluido.",
     medidas: "40 x 40 cm (aprox.)",
@@ -131,7 +141,7 @@ export const products: Product[] = [
     name: "Almohadón Rombo Celeste · 40 × 40 cm",
     category: "almohadones",
     colors: ["celeste"],
-    price: 29300,
+    price: 23500,
     description:
       "Rombos celestes y marrones sobre pana. El marrón lo ata a la madera y el celeste lo levanta, así que es el que mejor cae sobre sillones claros —lino crudo, beige, gris— y en cualquier ambiente donde haya madera cerca. Funda con solapa, se saca para lavar, relleno incluido.",
     medidas: "40 x 40 cm (aprox.)",

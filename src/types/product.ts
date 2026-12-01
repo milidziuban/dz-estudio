@@ -9,8 +9,13 @@ export type ColorToken =
   | "ink"
   | "cream";
 
-/** Las categorías de los textiles: las que se ven en /tienda. */
-export type TiendaCategory = "almohadones" | "individuales";
+/** Las categorías que se ven en /tienda. Manteles se sumó el 06/11/2026;
+ *  Lámparas, el 27/11/2026. */
+export type TiendaCategory =
+  | "almohadones"
+  | "individuales"
+  | "manteles"
+  | "lamparas";
 
 /** Pliego, la línea de escritorio, vive aparte: tiene su página (/pliego) y
  *  no aparece en /tienda, en la grilla de la home ni en el combo. */
@@ -61,4 +66,7 @@ export type Product = {
   stock?: number | null;
   images: ProductImage[];
   inStock: boolean;
+  /** false = oculto: la base solo se lo devuelve a la cuenta admin, que lo ve
+   *  en la tienda para revisarlo antes de publicarlo. Ausente = visible. */
+  visible?: boolean;
 };

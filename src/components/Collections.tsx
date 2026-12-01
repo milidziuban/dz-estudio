@@ -11,9 +11,14 @@ import CollectionCard from "./CollectionCard";
 const TAG_COLOR = {
   almohadones: "pink",
   individuales: "celeste",
+  manteles: "pink",
+  lamparas: "celeste",
 } as const;
 
-const CATEGORIES = TIENDA_CATEGORIES;
+/** Solo las categorías con portada cargada en CATEGORY_INTRO. */
+const CATEGORIES = TIENDA_CATEGORIES.filter(
+  (category) => CATEGORY_INTRO[category],
+);
 
 /** "7 modelos · desde $23.500", o "3 packs · $8.700" si todos cuestan lo
  *  mismo. Vacío mientras carga el catálogo, para no mostrar un número viejo. */
@@ -21,11 +26,12 @@ function rotuloDeCategoria(
   products: Product[],
   category: TiendaCategory,
 ): string {
+  const intro = CATEGORY_INTRO[category];
   const precios = products
     .filter((p) => p.category === category)
     .map((p) => p.price);
-  if (!precios.length) return "";
-  const [singular, plural] = CATEGORY_INTRO[category].unidad;
+  if (!intro || !precios.length) return "";
+  const [singular, plural] = intro.unidad;
   const cantidad = `${precios.length} ${precios.length === 1 ? singular : plural}`;
   const min = Math.min(...precios);
   const max = Math.max(...precios);
@@ -50,6 +56,7 @@ export default function Collections() {
         <div className="grid gap-8 md:grid-cols-2 md:gap-6 lg:gap-8">
           {CATEGORIES.map((category) => {
             const intro = CATEGORY_INTRO[category];
+            if (!intro) return null;
             return (
               <CollectionCard
                 key={category}

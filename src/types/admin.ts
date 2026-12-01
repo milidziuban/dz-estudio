@@ -28,6 +28,8 @@ export type AdminProduct = Omit<Product, "variants"> & {
   /** Lugar en el orden de la tienda (home y /tienda): menor va antes. Se
    *  arma con las flechas del listado de /admin/productos. */
   orden: number;
+  /** false = oculto: cargado pero fuera de la tienda (solo lo ve el admin). */
+  visible: boolean;
 };
 
 /** Estado del pago. Lo escribe el webhook de Mercado Pago o el panel. */
@@ -142,18 +144,41 @@ export type PageView = {
   referrer: string | null;
   sessionId: string;
   isNewSession: boolean;
+  /** Origen de la visita, solo en la primera vista de la sesión y desde el
+   *  30/10/2026 (ver `lib/origen.ts`). */
+  utmSource: string | null;
+  utmMedium: string | null;
+  utmCampaign: string | null;
+  utmContent: string | null;
+  clickId: string | null;
+  app: string | null;
+  device: string | null;
 };
 
-/** Los dos pasos del medio del embudo. Comparten `sessionId` con `PageView`,
+/** Lo que pasa adentro de la tienda. Comparten `sessionId` con `PageView`,
  *  que es lo que permite contar por sesión y no por evento suelto. */
 export type StoreEvent = {
   createdAt: string;
-  kind: "add_to_cart" | "begin_checkout";
+  kind:
+    | "add_to_cart"
+    | "begin_checkout"
+    | "view_item"
+    | "checkout_step"
+    | "order_created"
+    | "checkout_error"
+    | "contact_click"
+    | "filter"
+    | "scroll";
   sessionId: string;
-  /** Solo en `add_to_cart`: en el checkout el carrito puede tener varios */
+  /** El producto, cuando el evento es de uno solo */
   slug: string | null;
+  /** Unidades; en `scroll`, el porcentaje alcanzado */
   qty: number | null;
   value: number | null;
+  /** Dónde pasó (desde el 30/10/2026) */
+  path: string | null;
+  /** El dato chico: el paso del checkout, el filtro, el canal */
+  detail: string | null;
 };
 
 // ── store_settings ────────────────────────────────────────────
@@ -208,8 +233,12 @@ export type PaqueteEstandar = {
 
 export type EnviosSettings = {
   options: ShippingOptionSetting[];
-  /** Monto desde el que el envío es gratis. null = sin envío gratis */
+  /** Monto desde el que el envío baja a `costoRebajado`. null = sin rebaja. El
+   *  nombre quedó de cuando bajaba a cero; lo leen también el trigger de las
+   *  órdenes y `create-preference`. */
   freeShippingFrom: number | null;
+  /** Lo que cuesta el envío desde `freeShippingFrom`. 0 = gratis. */
+  costoRebajado: number;
   /** Lo que le cuesta a la tienda despachar un pedido, en ARS. Solo lo usa el
    *  panel: la ganancia de Inicio resta, por orden enviada, la diferencia
    *  entre esto y lo que se le cobró de envío a la clienta. */
@@ -254,8 +283,8 @@ export type MarketingSettings = {
 export type PreciosSettings = {
   /** Margen de ganancia sobre el costo, en % (100 = duplicar el costo). */
   marginPercent: number;
-  /** Parte del precio que paga el envío gratis, en % del precio final
-   *  (44 = precio con margen ÷ 0,56). Es la de la planilla. */
+  /** Parte del precio que ayuda a pagar el envío, en % del precio final
+   *  (30 = precio con margen ÷ 0,7). Es la de la planilla. */
   envioEnPrecioPercent: number;
   /** Meta de ganancia por mes en ARS. La usa la tarjeta de Inicio para medir
    *  el avance del mes en curso. 0 = no mostrar meta. */
@@ -293,6 +322,8 @@ export type ProductDraft = {
   material: string;
   cuidados: string;
   inStock: boolean;
+  /** false = oculto en la tienda. */
+  visible: boolean;
   images: { src: string; fit: "cover" | "contain"; background?: ColorToken }[];
   variants: AdminProductVariant[];
 };

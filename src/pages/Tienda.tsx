@@ -9,6 +9,7 @@ import {
 } from "../data/products";
 import { useProducts } from "../hooks/useProducts";
 import { cn } from "../lib/cn";
+import { trackFilter } from "../lib/analytics";
 import {
   COLOR_HEX,
   COLOR_LABEL,
@@ -27,13 +28,18 @@ const CATEGORIAS = TIENDA_CATEGORIES;
 const categoriaFromParam = (param: string | null): CategoriaActiva =>
   CATEGORIAS.find((c) => c === param) ?? "all";
 
-/** Las mismas tres entradas que la navbar. La categoría vive en la URL
+/** Las mismas entradas que la navbar. La categoría vive en la URL
  *  (`?categoria=`) y no en un estado local: un link compartido abre la tienda
- *  ya filtrada y el botón "atrás" deshace el filtro. */
-const CATEGORY_LINKS: { id: CategoriaActiva; label: string }[] = [
-  { id: "all", label: "Todo" },
-  ...CATEGORIAS.map((id) => ({ id, label: CATEGORY_LABEL[id] })),
-];
+ *  ya filtrada y el botón "atrás" deshace el filtro. Una categoría sin
+ *  productos publicados no tiene pestaña (salvo que sea la que está abierta). */
+function categoryLinks(
+  categorias: TiendaCategory[],
+): { id: CategoriaActiva; label: string }[] {
+  return [
+    { id: "all", label: "Todo" },
+    ...categorias.map((id) => ({ id, label: CATEGORY_LABEL[id] })),
+  ];
+}
 
 /** Opciones del filtro de color, en el orden del panel. Crema no es una
  *  opción: es el fondo de casi todo el catálogo (Remolino, Tramos, las
@@ -110,6 +116,16 @@ export default function Tienda() {
   const categoria = categoriaFromParam(searchParams.get("categoria"));
   const [sort, setSort] = useState<SortId>("destacados");
 
+  const links = useMemo(
+    () =>
+      categoryLinks(
+        CATEGORIAS.filter(
+          (c) => c === categoria || products.some((p) => p.category === c),
+        ),
+      ),
+    [categoria, products],
+  );
+
   // Pliego tiene su propia página: acá no aparece ni en "Todo".
   const deLaCategoria = useMemo(() => {
     const textiles = products.filter(esDeLaTienda);
@@ -185,13 +201,16 @@ export default function Tienda() {
             aria-label="Filtrar por categoría"
             className="flex flex-wrap gap-2"
           >
-            {CATEGORY_LINKS.map((link) => {
+            {links.map((link) => {
               const selected = categoria === link.id;
               return (
                 <Link
                   key={link.id}
                   to={tiendaHref(link.id, colorActivo?.id ?? null)}
                   aria-current={selected ? "page" : undefined}
+                  onClick={() => {
+                    if (!selected) trackFilter("categoria", link.id);
+                  }}
                   className={cn(
                     "rounded-full border px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-widest transition-colors",
                     selected
@@ -223,7 +242,10 @@ export default function Tienda() {
               <select
                 id="sort"
                 value={sort}
-                onChange={(e) => setSort(e.target.value as SortId)}
+                onChange={(e) => {
+                  setSort(e.target.value as SortId);
+                  trackFilter("orden", e.target.value);
+                }}
                 className="rounded-lg border border-ink/25 bg-transparent px-3 py-2 font-mono text-xs uppercase tracking-wider transition-colors focus:border-ink focus:outline-none"
               >
                 {SORT_OPTIONS.map((option) => (

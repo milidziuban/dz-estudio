@@ -4,10 +4,12 @@
 
 - Nombre: DZ Estudio — `dz-estudio.com`, taller en Santa Fe Capital
 - Rubro: objetos textiles maximalistas, hoy en dos líneas de producto
-- Productos: almohadones (40 × 40 cm, pana estampada) e individuales (packs
-  de 2, 30 × 42 cm, gabardina acrílica impermeable). Nada de manteles,
-  servilletas, caminos de mesa ni mantas; los totes se pensaron y todavía no
-  existen — no inventarlos.
+- Productos: almohadones (40 × 40 cm, pana estampada), individuales (packs
+  de 2, 30 × 42 cm, gabardina acrílica impermeable) y, desde el 06/11/2026,
+  manteles (gabardina acrílica impermeable pesada). Nada de servilletas,
+  caminos de mesa ni mantas; los totes se pensaron y todavía no existen — no
+  inventarlos. Desde el 27/11/2026 también lámparas impresas en 3D (Bold
+  Azul y Roja) y los combos Rincón (2 almohadones + lámpara).
 - **Pliego** (desde el 03/10/2026): la línea de escritorio en acero, "Pliego,
   de DZ Estudio". Es una marca dentro de la tienda, con identidad propia
   (paleta "Acero y salvia", Manrope + IBM Plex Mono, logo con la P de hombros
@@ -44,6 +46,16 @@
   de Meta (escrito en `src/lib/meta-pixel.ts`). Cada evento del embudo se mide
   en los dos desde `src/lib/analytics.ts`: las pantallas llaman a una sola
   función
+- Medición propia (la que lee /admin/estadisticas): `page_views` y
+  `store_events` en Supabase, colgadas del mismo id de sesión. Desde el
+  30/10/2026 `page_views` guarda el origen de la sesión (utm_*, app de
+  Instagram/Facebook, celular o compu — `src/lib/origen.ts`) y `store_events`
+  guarda fichas vistas, filtros, clicks a WhatsApp/Instagram, scroll, cada
+  paso del checkout, pedido confirmado y errores. Los clicks y el scroll los
+  escucha `components/Analytics.tsx` para toda la tienda: un link nuevo a
+  WhatsApp queda medido sin tocar nada. Solo se mide en www.dz-estudio.com —
+  las previews de Vercel escriben en la misma base— salvo con `?medir=1`.
+  Sumar un tipo de evento es una migración (`store_events_kind_check`)
 
 ## Sistema de diseño
 
@@ -154,7 +166,8 @@ policies de RLS que pasan por `public.is_admin()`, no el guard del front.
 Secciones, en el orden del sidebar: Inicio (KPIs, gráficos, top productos,
 últimas ventas) y Estadísticas (tráfico propio y conversión); Ventas y
 Clientes; Productos, Precios y Centro de distribución (depósitos y stock);
-Descuentos, Contenido y redes, y Marketing; Métodos de pago y Métodos de
+Descuentos, Contenido y redes, Instagram (informe con fecha), Publicidad (los anuncios de Meta, solo
+lectura) y Marketing; Métodos de pago y Métodos de
 envío.
 
 - Layout propio (sidebar `ink`, contenido sobre `cream`), fuera de `StoreLayout`.
@@ -166,7 +179,7 @@ envío.
 
 ## Catálogo real
 
-Siete productos, dos categorías. **La fuente de verdad es la tabla `products`
+Productos en tres categorías. **La fuente de verdad es la tabla `products`
 de Supabase**, que es la que edita el panel; `src/data/products.ts` es un
 espejo que todavía usa la home (ver T1 en el backlog). Los precios de acá son
 los del 07/11/2026 —costo de materiales × 1,8 (margen 80%) ÷ 0,7 (el 30%
@@ -188,6 +201,25 @@ Individuales — pack x2, 30 × 42 cm cada uno, gabardina acrílica impermeable,
 6. Individuales Rayas Blanco y Negro — `individuales-simple-pack-x2` — tinta/cream — $8.700
 7. Individuales Rayas Celeste y Verde — `individuales-celeste-y-verde` — celeste/verde — $8.700
    (cargado el 12/10/2026 sin stock ni foto)
+
+Manteles (categoría `manteles`, desde el 06/11/2026; sin promo de combo y sin
+tarjeta en la home hasta que tenga foto de portada en `CATEGORY_INTRO`):
+
+7. Mantel Rayas Rosa y Rojo · Mediano · 130 × 180 cm — `mantel-rayas-rosa-y-rojo-mediano` — $70.700, pieza única
+
+**Un producto sin fotos no se publica**: `useProducts` lo filtra, y con él la
+pestaña de su categoría en /tienda y el link de la navbar. Se carga desde el
+panel, se le suben fotos y recién ahí aparece.
+
+**Productos ocultos** (desde el 27/11/2026): la columna `visible` de
+`products` en `false` deja el producto cargado pero fuera de la tienda. Lo
+hace RLS (`visible or is_admin()`), no el front: la tienda no lo trae ni por
+link, y la cuenta admin logueada lo ve igual, con la marca "Oculto · solo lo
+ves vos". Se prende desde la ficha del panel ("Visible en la tienda").
+
+Lámparas (categoría `lamparas`, desde el 27/11/2026, sin promo de combo ni
+tarjeta en la home). Sus productos arrancan ocultos hasta tener precio,
+medidas y material.
 
 Cuidados, iguales en todos: lavar con agua fría, a ciclo suave o a mano, no
 secar al sol.
