@@ -1,77 +1,91 @@
-﻿{
-    "version":  "0.0.1",
-    "configurations":  [
-                           {
-                               "name":  "dz-estudio",
-                               "runtimeExecutable":  "npm",
-                               "runtimeArgs":  [
-                                                   "run",
-                                                   "dev"
-                                               ],
-                               "port":  5173
-                           },
-                           {
-                               "name":  "dz-estudio-preview",
-                               "runtimeExecutable":  "npm",
-                               "runtimeArgs":  [
-                                                   "run",
-                                                   "preview"
-                                               ],
-                               "port":  4173
-                           },
-                           {
-                               "name":  "dz-estudio-alt",
-                               "runtimeExecutable":  "npm",
-                               "runtimeArgs":  [
-                                                   "run",
-                                                   "dev",
-                                                   "--",
-                                                   "--port",
-                                                   "5180",
-                                                   "--strictPort"
-                                               ],
-                               "port":  5180
-                           },
-                           {
-                               "name":  "dz-estudio-alt2",
-                               "runtimeExecutable":  "npm",
-                               "runtimeArgs":  [
-                                                   "run",
-                                                   "dev",
-                                                   "--",
-                                                   "--port",
-                                                   "5191",
-                                                   "--strictPort"
-                                               ],
-                               "port":  5191
-                           },
-                           {
-                               "name":  "dz-estudio-reel",
-                               "runtimeExecutable":  "npm",
-                               "runtimeArgs":  [
-                                                   "run",
-                                                   "dev",
-                                                   "--",
-                                                   "--port",
-                                                   "5207",
-                                                   "--strictPort"
-                                               ],
-                               "port":  5207
-                           },
-                           {
-                               "name":  "dz-carrito-envio",
-                               "runtimeExecutable":  "npm",
-                               "runtimeArgs":  [
-                                                   "--prefix",
-                                                   "C:\\Users\\milag\\OneDrive\\Documentos\\dz-carrito-envio",
-                                                   "run",
-                                                   "dev",
-                                                   "--",
-                                                   "--port",
-                                                   "5213",
-                                                   "--strictPort"
-                                               ],
-                               "port":  5213
-                           }
-                       ]
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dz-estudio",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "dz-estudio-preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "preview"
+      ],
+      "port": 4173
+    },
+    {
+      "name": "dz-estudio-alt",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5180",
+        "--strictPort"
+      ],
+      "port": 5180
+    },
+    {
+      "name": "dz-estudio-alt2",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5191",
+        "--strictPort"
+      ],
+      "port": 5191
+    },
+    {
+      "name": "dz-estudio-reel",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5207",
+        "--strictPort"
+      ],
+      "port": 5207
+    },
+    {
+      "name": "dz-carrito-envio",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "C:\\Users\\milag\\OneDrive\\Documentos\\dz-carrito-envio",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5213",
+        "--strictPort"
+      ],
+      "port": 5213
+    },
+    {
+      "name": "dz-home-por-color",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "C:/Users/milag/OneDrive/Documentos/DZ Estudio/.claude/worktrees/home-por-color",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5182"
+      ],
+      "port": 5182
+    }
+  ]
 }

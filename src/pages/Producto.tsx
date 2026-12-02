@@ -198,8 +198,9 @@ export default function Producto() {
         </Link>
 
         <div className="mt-8 grid gap-10 md:grid-cols-2 md:gap-14">
-          {/* Galería */}
-          <div>
+          {/* Galería — min-w-0 para que una fila de miniaturas larga no
+              ensanche la columna en mobile */}
+          <div className="min-w-0">
             <div className="relative overflow-hidden rounded-2xl">
               <ProductImage
                 image={product.images[imgIdx]}
@@ -209,7 +210,7 @@ export default function Producto() {
               />
             </div>
             {product.images.length > 1 && (
-              <div className="mt-4 flex gap-3">
+              <div className="mt-4 flex gap-2 sm:gap-3">
                 {product.images.map((image, i) => (
                   <button
                     key={image.src}
@@ -218,7 +219,7 @@ export default function Producto() {
                     aria-pressed={imgIdx === i}
                     onClick={() => setImgIdx(i)}
                     className={cn(
-                      "w-20 overflow-hidden rounded-lg transition-all",
+                      "min-w-0 max-w-20 flex-1 basis-0 overflow-hidden rounded-lg transition-all",
                       imgIdx === i
                         ? "ring-1 ring-ink ring-offset-2 ring-offset-cream"
                         : "opacity-60 hover:opacity-100",
@@ -236,7 +237,7 @@ export default function Producto() {
           </div>
 
           {/* Info */}
-          <div>
+          <div className="min-w-0">
             <Tag>{CATEGORY_LABEL[product.category]}</Tag>
             {product.visible === false && (
               <span className="ml-2 inline-flex rounded-full bg-ink px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-cream">
