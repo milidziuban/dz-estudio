@@ -39,7 +39,7 @@ import {
   type Cupon,
 } from "../lib/cupones";
 import { formatPrice } from "../lib/format";
-import { bestDiscount, DEFAULT_PROMOS } from "../lib/promos";
+import { bestDiscount, DEFAULT_PROMOS, esComboArmado } from "../lib/promos";
 import {
   SETTINGS_DEFAULTS,
   useStoreSettings,
@@ -1190,7 +1190,8 @@ export default function Checkout() {
                 </p>
               )}
 
-              {pagoSel !== "transferencia" && (
+              {pagoSel !== "transferencia" &&
+                resolved.some((i) => !esComboArmado(i.product.slug)) && (
                 <p className="mt-4 text-xs leading-relaxed text-ink/65">
                   {cuotas.detail}. Pagando por transferencia se te
                   aplica 10% off.

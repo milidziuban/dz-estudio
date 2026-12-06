@@ -172,7 +172,7 @@ export default function Producto() {
   const qtyEnRango = Math.min(qty, tope);
   // null si a esta categoría no le corre el combo
   const avisoCombo = comboBanner(product.category, promos);
-  const precioTransferencia = precioPorTransferencia(product.price, promos);
+  const precioTransferencia = precioPorTransferencia(product, promos);
 
   const handleAdd = () => {
     addToCart(product.slug, variantId, qtyEnRango, tope);

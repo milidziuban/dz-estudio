@@ -159,6 +159,14 @@ export function comboBanner(
   return `Llevando ${config.combo.minQty} ${plural} o más, ${config.combo.percent}% de descuento`;
 }
 
+/** Los combos armados (Rincón Azul, Rincón Rojo…) ya traen su descuento en el
+ *  precio, así que el 10% por transferencia no se les suma (decisión del
+ *  01/12/2026). Se reconocen por el slug `combo-`. Del lado del servidor manda
+ *  la misma regla en recalculate_order_totals. */
+export function esComboArmado(slug: string): boolean {
+  return slug.startsWith("combo-");
+}
+
 export function transferLabel(config: PromoConfig): string {
   return `${config.transferencia.percent}% pagando por transferencia`;
 }
@@ -167,12 +175,14 @@ export function transferLabel(config: PromoConfig): string {
  *  Redondea igual que `bestDiscount`, así lo que se anuncia es lo que después
  *  cobra el checkout. null = la promo está apagada. */
 export function precioPorTransferencia(
-  price: number,
+  product: { price: number; slug: string },
   config: PromoConfig,
 ): number | null {
   if (!config.transferencia.enabled || config.transferencia.percent <= 0) {
     return null;
   }
+  if (esComboArmado(product.slug)) return null;
+  const { price } = product;
   return price - Math.round(price * (config.transferencia.percent / 100));
 }
 
@@ -256,15 +266,23 @@ export function bestDiscount(
     });
   }
 
+  // La transferencia descuenta sobre todo menos los combos armados, que ya
+  // vienen rebajados.
+  const baseTransferencia = items
+    .filter((i) => !esComboArmado(i.product.slug))
+    .reduce((sum, i) => sum + i.product.price * i.qty, 0);
   if (
     pagaPorTransferencia &&
     config.transferencia.enabled &&
-    subtotal > 0
+    subtotal > 0 &&
+    baseTransferencia > 0
   ) {
     candidates.push({
       id: TRANSFER_PROMO.id,
       label: transferLabel(config),
-      amount: Math.round(subtotal * (config.transferencia.percent / 100)),
+      amount: Math.round(
+        baseTransferencia * (config.transferencia.percent / 100),
+      ),
     });
   }
 

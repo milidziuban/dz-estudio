@@ -6,7 +6,12 @@ import { useProducts } from "../hooks/useProducts";
 import { cartSubtotal, resolveCartItems } from "../lib/cart";
 import { cn } from "../lib/cn";
 import { formatPrice } from "../lib/format";
-import { bestDiscount, comboFaltan, DEFAULT_PROMOS } from "../lib/promos";
+import {
+  bestDiscount,
+  comboFaltan,
+  DEFAULT_PROMOS,
+  esComboArmado,
+} from "../lib/promos";
 import {
   SETTINGS_DEFAULTS,
   useStoreSettings,
@@ -217,8 +222,18 @@ export default function CartDrawer() {
               </dl>
 
               <p className="mt-2 text-xs text-ink/65">
-                {cuotas.detail}. Pagando por transferencia,{" "}
-                {promos.transferencia.percent}% off.
+                {cuotas.detail}.
+                {resolved.some((i) => !esComboArmado(i.product.slug)) && (
+                  <>
+                    {" "}
+                    Pagando por transferencia,{" "}
+                    {promos.transferencia.percent}% off
+                    {resolved.some((i) => esComboArmado(i.product.slug))
+                      ? " (los combos ya vienen rebajados)"
+                      : ""}
+                    .
+                  </>
+                )}
               </p>
 
               <Button to="/checkout" onClick={close} className="mt-4 w-full">

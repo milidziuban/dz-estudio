@@ -26,7 +26,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   const promos = settings?.marketing.promos ?? DEFAULT_PROMOS;
   const conCombo =
     promos.combo.enabled && entraEnCombo(product.category);
-  const transferencia = precioPorTransferencia(product.price, promos);
+  const transferencia = precioPorTransferencia(product, promos);
 
   const [primary, secondary] = product.images;
   const soldOut = productoAgotado(product);
