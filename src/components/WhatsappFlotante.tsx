@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { cn } from "../lib/cn";
 import { esRutaPliego } from "../lib/pliego";
@@ -9,6 +9,15 @@ import { ayudaWhatsappUrl } from "../lib/whatsapp";
  *  texto entero tapa media línea de cada card de la grilla. */
 const COMPACTO_DESDE_PX = 160;
 
+/** Ancho del botón con el texto entero y del ícono solo, y aire mínimo hasta
+ *  los botones de comprar. Van fijos porque el ancho real se está animando. */
+const ANCHO_ENTERO_PX = 240;
+const ANCHO_ICONO_PX = 48;
+const AIRE_PX = 12;
+
+/** Cuánto lugar le dejan los botones de comprar de la ficha. */
+type Lugar = "entero" | "icono" | "nada";
+
 /** Botón fijo de WhatsApp, abajo a la derecha, en toda la tienda.
  *
  *  No va en el checkout —ahí ya está "¿Dudas? Cerrá el pedido por WhatsApp",
@@ -17,6 +26,8 @@ const COMPACTO_DESDE_PX = 160;
 export default function WhatsappFlotante() {
   const { pathname } = useLocation();
   const [compacto, setCompacto] = useState(false);
+  const [lugar, setLugar] = useState<Lugar>("entero");
+  const ref = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     const onScroll = () => setCompacto(window.scrollY > COMPACTO_DESDE_PX);
@@ -25,6 +36,43 @@ export default function WhatsappFlotante() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Nunca encima de la cantidad y "Agregar al carrito" (`data-compra`, en la
+  // ficha): mientras esa fila pasa por su altura el botón se achica al ícono,
+  // y si ni así entra se esconde hasta que la fila siga de largo. El tamaño
+  // del body se mira porque la ficha se dibuja recién cuando llega el catálogo.
+  useEffect(() => {
+    const medir = () => {
+      const boton = ref.current?.getBoundingClientRect();
+      const compra = document
+        .querySelector("[data-compra]")
+        ?.getBoundingClientRect();
+      const mismaAltura =
+        boton &&
+        compra &&
+        compra.bottom + AIRE_PX > boton.top &&
+        compra.top - AIRE_PX < boton.bottom;
+      if (!mismaAltura) return setLugar("entero");
+      const libre = boton.right - compra.right - AIRE_PX;
+      setLugar(
+        libre >= ANCHO_ENTERO_PX
+          ? "entero"
+          : libre >= ANCHO_ICONO_PX
+            ? "icono"
+            : "nada",
+      );
+    };
+    medir();
+    const obs = new ResizeObserver(medir);
+    obs.observe(document.body);
+    window.addEventListener("scroll", medir, { passive: true });
+    window.addEventListener("resize", medir);
+    return () => {
+      obs.disconnect();
+      window.removeEventListener("scroll", medir);
+      window.removeEventListener("resize", medir);
+    };
+  }, [pathname]);
+
   if (pathname.startsWith("/checkout") || esRutaPliego(pathname)) return null;
 
   const enFicha = pathname.startsWith("/producto/");
@@ -32,6 +80,7 @@ export default function WhatsappFlotante() {
 
   return (
     <a
+      ref={ref}
       href={href}
       target="_blank"
       rel="noopener noreferrer"
@@ -42,6 +91,7 @@ export default function WhatsappFlotante() {
         "fixed right-4 z-40 flex items-center rounded-full bg-ink text-cream",
         "font-mono text-[11px] font-medium uppercase tracking-widest",
         "shadow-lg shadow-ink/20 transition-[bottom,background-color] duration-300 hover:bg-ink/80",
+        lugar === "nada" && "invisible",
         "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
         "bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:right-6 md:bottom-6 md:right-8 lg:right-12",
         // En la ficha, la barra de comprar del celular ocupa el borde de abajo:
@@ -56,8 +106,11 @@ export default function WhatsappFlotante() {
         aria-hidden="true"
         className={cn(
           "overflow-hidden whitespace-nowrap transition-[max-width,opacity,padding] duration-300 motion-reduce:transition-none",
-          "md:max-w-[14rem] md:pr-5 md:opacity-100",
-          compacto ? "max-w-0 pr-0 opacity-0" : "max-w-[14rem] pr-5 opacity-100",
+          lugar !== "entero"
+            ? "max-w-0 pr-0 opacity-0"
+            : compacto
+              ? "max-w-0 pr-0 opacity-0 md:max-w-[14rem] md:pr-5 md:opacity-100"
+              : "max-w-[14rem] pr-5 opacity-100",
         )}
       >
         ¿Te ayudo a elegir?

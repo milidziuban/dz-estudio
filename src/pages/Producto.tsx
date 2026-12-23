@@ -317,6 +317,8 @@ export default function Producto() {
             {/* Cantidad + carrito */}
             <div
               ref={addRef}
+              // Lo lee WhatsappFlotante para no quedar encima
+              data-compra
               className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center"
             >
               <div className="flex w-fit items-center rounded-full border border-ink/25">
