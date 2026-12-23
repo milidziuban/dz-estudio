@@ -156,6 +156,8 @@ export default function Checkout() {
     handleSubmit,
     trigger,
     watch,
+    getValues,
+    getFieldState,
     setValue,
     resetField,
     formState: { errors, isSubmitting },
@@ -164,6 +166,16 @@ export default function Checkout() {
     defaultValues: { pago: "mp", provincia: "" },
     mode: "onTouched",
   });
+
+  // Un error marcado al tocar Continuar se borra apenas el dato queda bien, no
+  // recién al salir del campo: si no, el mensaje desaparecía mientras se hacía
+  // click en Continuar, el botón se corría y el click se perdía.
+  useEffect(() => {
+    const { unsubscribe } = watch((_, { name }) => {
+      if (name && getFieldState(name).error) void trigger(name);
+    });
+    return unsubscribe;
+  }, [watch, getFieldState, trigger]);
 
   // Costos de envío, datos bancarios y promos salen de store_settings, que se
   // edita en /admin. Mientras la query carga, valen los del código.
@@ -349,6 +361,22 @@ export default function Checkout() {
     trackBeginCheckout(resolved, subtotal);
   }, [resolved, subtotal]);
 
+  // Cada paso reemplaza al anterior en el mismo lugar de la página: sin esto el
+  // scroll queda donde estaba el botón y, en el celular, el paso nuevo arranca
+  // fuera de pantalla. Va en un efecto porque el título recién existe cuando el
+  // paso ya se dibujó, y así vale para Continuar, Volver y los números. El
+  // aire para el encabezado fijo lo pone el `scroll-mt` del fieldset, y si el
+  // salto es suave o directo lo decide globals.css.
+  const tituloPaso = useRef<HTMLHeadingElement>(null);
+  const pasoAnterior = useRef(step);
+  useEffect(() => {
+    if (pasoAnterior.current === step) return;
+    pasoAnterior.current = step;
+    const titulo = tituloPaso.current;
+    titulo?.focus({ preventScroll: true });
+    titulo?.closest("fieldset")?.scrollIntoView({ block: "start" });
+  }, [step]);
+
   if (isLoading) {
     return (
       <p
@@ -383,8 +411,24 @@ export default function Checkout() {
       return;
     }
     const fields = STEP_FIELDS[step];
-    const valid = fields ? await trigger(fields, { shouldFocus: true }) : true;
-    if (!valid) return;
+    if (!(await trigger(fields))) {
+      const conError = fields.find((nombre) => getFieldState(nombre).error);
+      const campo = document.querySelector<HTMLElement>(
+        `form [name="${conError}"]`,
+      );
+      campo?.focus({ preventScroll: true });
+      campo?.scrollIntoView({ block: "center" });
+      return;
+    }
+    // Tocando el 3 desde Contacto no se saltea Envío: si le falta algo, se
+    // para ahí. Se mira sin `trigger` para no recibirla con todo en rojo.
+    if (step === 1 && target === 3) {
+      const revision = checkoutSchema.safeParse(getValues());
+      const faltaEnvio = revision.error?.issues.some((issue) =>
+        STEP_FIELDS[2].includes(issue.path[0] as keyof CheckoutData),
+      );
+      if (faltaEnvio) target = 2;
+    }
     // Cada paso que se pasa hacia adelante queda medido: es lo que dice dónde
     // se queda la gente que empieza el checkout y no compra.
     if (step === 1 && target >= 2) trackCheckoutDatos(resolved, subtotal);
@@ -530,8 +574,10 @@ export default function Checkout() {
     });
   };
 
-  const fieldset = "rounded-2xl bg-white p-6 sm:p-8";
-  const legend = "mb-6 flex items-center gap-3 text-2xl font-bold";
+  // scroll-mt: marquesina + header en desktop, header + categorías en mobile
+  const fieldset = "scroll-mt-32 rounded-2xl bg-white p-6 sm:p-8";
+  const legend =
+    "mb-6 flex items-center gap-3 text-2xl font-bold focus-visible:outline-none";
 
   return (
     <div className="px-5 py-12 sm:px-8 md:py-16 lg:px-12">
@@ -584,12 +630,12 @@ export default function Checkout() {
             {step === 1 && (
               <fieldset className={fieldset}>
                 <legend className="sr-only">Contacto</legend>
-                <p className={legend}>
+                <h2 ref={tituloPaso} tabIndex={-1} className={legend}>
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amarillo font-mono text-sm">
                     1
                   </span>
                   Contacto
-                </p>
+                </h2>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <TextField
                     label="Email"
@@ -640,12 +686,12 @@ export default function Checkout() {
             {step === 2 && (
               <fieldset className={fieldset}>
                 <legend className="sr-only">Envío</legend>
-                <p className={legend}>
+                <h2 ref={tituloPaso} tabIndex={-1} className={legend}>
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amarillo font-mono text-sm">
                     2
                   </span>
                   Envío
-                </p>
+                </h2>
                 {/* Primero el código postal: es lo único que hace falta para
                     cotizar, así el precio de cada envío aparece antes de
                     pedir calle, ciudad y provincia. */}
@@ -848,12 +894,12 @@ export default function Checkout() {
             {step === 3 && (
               <fieldset className={fieldset}>
                 <legend className="sr-only">Pago</legend>
-                <p className={legend}>
+                <h2 ref={tituloPaso} tabIndex={-1} className={legend}>
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amarillo font-mono text-sm">
                     3
                   </span>
                   Pago
-                </p>
+                </h2>
 
                 <input type="hidden" {...register("pago")} />
 
