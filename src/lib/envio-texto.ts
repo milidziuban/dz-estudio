@@ -1,10 +1,13 @@
 import { formatPrice } from "./format";
 
 /** Lo que la tienda sabe del envío a todo el país, tal como lo arma
- *  `useEnvioNacional`. Con `activo` en false —la opción está apagada o
- *  todavía no cargó la configuración— los textos vuelven a decir que el
- *  costo se coordina por WhatsApp, que es lo único seguro de prometer. */
+ *  `useEnvioNacional`. Mientras `listo` sea false —la configuración está
+ *  cargando o no se pudo leer— los textos solo dicen que se envía a todo el
+ *  país, sin costo ni forma de pago: nada que después haya que corregir. Que
+ *  el costo se coordina por WhatsApp se dice únicamente cuando la
+ *  configuración llegó y la opción está apagada (`activo` en false). */
 export type EnvioNacional = {
+  listo: boolean;
   activo: boolean;
   costo: number;
   rebajaDesde: number | null;
@@ -30,6 +33,7 @@ const mayuscula = (texto: string): string =>
 
 /** Oración completa, para la ficha de producto. */
 export function envioFrase(envio: EnvioNacional): string {
+  if (!envio.listo) return "Envíos a todo el país.";
   if (!envio.activo) {
     return "Envíos a todo el país. El costo del envío lo coordinamos por WhatsApp antes de despachar.";
   }
@@ -42,6 +46,7 @@ export function envioFrase(envio: EnvioNacional): string {
 
 /** Una línea corta, para el footer. */
 export function envioFraseCorta(envio: EnvioNacional): string {
+  if (!envio.listo) return "Envíos a todo el país";
   if (!envio.activo) return `Envíos a todo el país, ${COORDINAR}`;
   if (envio.costo <= 0) return "Envío sin cargo a todo el país";
   const desde = rebaja(envio);
@@ -58,6 +63,7 @@ export function envioTitular(envio: EnvioNacional): string {
 
 /** Bajada del bloque de valores de la home, debajo de "Envíos a todo el país". */
 export function envioDetalle(envio: EnvioNacional): string {
+  if (!envio.listo) return "Vaya a donde vaya.";
   if (!envio.activo) {
     return "El costo lo coordinamos por WhatsApp antes de despachar.";
   }

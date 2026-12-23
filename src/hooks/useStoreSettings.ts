@@ -4,7 +4,6 @@ import { GA_ID } from "../lib/analytics";
 import {
   BANK_INFO,
   ENVIO_COSTO_REAL,
-  ENVIO_REBAJA_DESDE,
   ENVIO_REBAJADO_COSTO,
   ORIGEN_CP_DEFAULT,
   PAQUETE_DEFAULT_CM,
@@ -17,7 +16,6 @@ import {
   comboLabel,
   transferLabel,
 } from "../lib/promos";
-import { formatPrice } from "../lib/format";
 import { SITE } from "../lib/site";
 import { supabase } from "../lib/supabase";
 import type { SettingsKey, StoreSettings } from "../types/admin";
@@ -84,12 +82,13 @@ export const SETTINGS_DEFAULTS: StoreSettings = {
     whatsapp: SITE.whatsapp,
     // Las dos líneas de promo se arman con las mismas funciones que usa el
     // carrito, no escritas a mano: si cambia sobre qué categorías corre el
-    // combo, la marquesina no puede quedar prometiendo otra cosa.
+    // combo, la marquesina no puede quedar prometiendo otra cosa. El envío va
+    // sin montos: esta lista se ve justo cuando no se pudo leer cuánto sale.
     marquee: [
       INSTALLMENTS.label,
       transferLabel(DEFAULT_PROMOS),
       comboLabel(DEFAULT_PROMOS),
-      `Envío a ${formatPrice(ENVIO_REBAJADO_COSTO)} desde ${formatPrice(ENVIO_REBAJA_DESDE)}`,
+      "Envíos a todo el país",
       "Retiro gratis en Santa Fe Capital",
     ],
     promos: DEFAULT_PROMOS,

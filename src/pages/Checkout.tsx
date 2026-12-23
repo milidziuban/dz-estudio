@@ -182,8 +182,10 @@ export default function Checkout() {
   }, [watch, getFieldState, trigger]);
 
   // Costos de envío, datos bancarios y promos salen de store_settings, que se
-  // edita en /admin. Mientras la query carga, valen los del código.
-  const { data: settings } = useStoreSettings();
+  // edita en /admin. Mientras la query carga no se muestra el checkout: los
+  // del código son el respaldo por si la lectura falla, y mostrarlos un
+  // instante era mostrar un envío que después cambiaba.
+  const { data: settings, isLoading: cargandoConfig } = useStoreSettings();
   const envios = settings?.envios ?? SETTINGS_DEFAULTS.envios;
   const banco = (settings?.pagos ?? SETTINGS_DEFAULTS.pagos).transferencia;
   const promos = settings?.marketing.promos ?? DEFAULT_PROMOS;
@@ -385,7 +387,7 @@ export default function Checkout() {
     titulo?.closest("fieldset")?.scrollIntoView({ block: "start" });
   }, [step]);
 
-  if (isLoading) {
+  if (isLoading || cargandoConfig) {
     return (
       <p
         className="animate-pulse px-5 py-24 text-center font-mono text-sm uppercase tracking-widest"

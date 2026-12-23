@@ -12,6 +12,7 @@ export function useEnvioNacional(): EnvioNacional {
   const option = data?.envios.options.find((o) => o.id === "envio-nacional");
 
   return {
+    listo: Boolean(data),
     activo: Boolean(option?.enabled),
     costo: option?.cost ?? 0,
     rebajaDesde: data?.envios.freeShippingFrom ?? null,

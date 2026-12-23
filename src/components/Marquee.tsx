@@ -26,8 +26,9 @@ export default function Marquee({ items }: MarqueeProps) {
   return (
     // En mobile va en el flujo (scrollea con la página) y más angosta; en
     // desktop queda fija arriba de todo. Si cambia la altura, cambiar el
-    // offset en StoreLayout (pt) y en Header (top).
-    <div className="relative z-50 flex overflow-hidden bg-ink py-1.5 md:fixed md:inset-x-0 md:top-0 md:py-2.5">
+    // offset en StoreLayout (pt) y en Header (top). El min-h es el alto de una
+    // línea: reserva el lugar mientras los textos no llegaron.
+    <div className="relative z-50 flex min-h-7 overflow-hidden bg-ink py-1.5 md:fixed md:inset-x-0 md:top-0 md:min-h-9 md:py-2.5">
       {strip(false)}
       {strip(true)}
     </div>

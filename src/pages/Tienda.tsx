@@ -26,7 +26,8 @@ const categoriaFromParam = (param: string | null): CategoriaActiva =>
 /** Las mismas entradas que la navbar. La categoría vive en la URL
  *  (`?categoria=`) y no en un estado local: un link compartido abre la tienda
  *  ya filtrada y el botón "atrás" deshace el filtro. Una categoría sin
- *  productos publicados no tiene pestaña (salvo que sea la que está abierta). */
+ *  productos publicados no tiene pestaña (salvo que sea la que está abierta, o
+ *  que el catálogo todavía esté cargando). */
 function categoryLinks(
   categorias: TiendaCategory[],
 ): { id: CategoriaActiva; label: string }[] {
@@ -83,10 +84,13 @@ export default function Tienda() {
     () =>
       categoryLinks(
         CATEGORIAS.filter(
-          (c) => c === categoria || products.some((p) => p.category === c),
+          (c) =>
+            isLoading ||
+            c === categoria ||
+            products.some((p) => p.category === c),
         ),
       ),
-    [categoria, products],
+    [categoria, products, isLoading],
   );
 
   // Pliego tiene su propia página: acá no aparece ni en "Todo".
@@ -189,8 +193,9 @@ export default function Tienda() {
 
           <div className="flex flex-wrap items-center justify-between gap-4 md:justify-end md:gap-6">
             <p className="font-mono text-xs uppercase tracking-widest">
-              {visible.length}{" "}
-              {visible.length === 1 ? "producto" : "productos"}
+              {isLoading
+                ? "Cargando…"
+                : `${visible.length} ${visible.length === 1 ? "producto" : "productos"}`}
             </p>
 
             <div className="flex items-center gap-2">

@@ -26,7 +26,7 @@ export default function CartDrawer() {
   const items = useCart((s) => s.items);
   const limitar = useCart((s) => s.limitar);
   const { data: products = [], isLoading } = useProducts();
-  const { data: settings } = useStoreSettings();
+  const { data: settings, isLoading: cargandoEnvio } = useStoreSettings();
   const promos = settings?.marketing.promos ?? DEFAULT_PROMOS;
   const cuotas = useInstallments();
 
@@ -201,7 +201,9 @@ export default function CartDrawer() {
                 <div className="flex justify-between gap-3">
                   <dt className="uppercase text-xs">Envío</dt>
                   <dd className="text-right text-xs">
-                    {envioGratis || costoEnvio === 0 ? (
+                    {cargandoEnvio ? (
+                      "Calculando…"
+                    ) : envioGratis || costoEnvio === 0 ? (
                       "Gratis"
                     ) : costoEnvio !== null ? (
                       <>
@@ -219,7 +221,7 @@ export default function CartDrawer() {
                 </div>
                 <div className="flex justify-between border-t border-ink/15 pt-2 text-base font-medium">
                   <dt className="uppercase">
-                    {costoEnvio !== null && costoEnvio > 0
+                    {cargandoEnvio || (costoEnvio !== null && costoEnvio > 0)
                       ? "Total sin envío"
                       : "Total"}
                   </dt>

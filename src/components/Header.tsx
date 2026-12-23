@@ -12,7 +12,8 @@ const NAV_LINKS: {
   short?: string;
   to: string;
   /** Si la tiene, el link se muestra solo con productos publicados de esa
-   *  categoría (Manteles no aparece hasta que el mantel tenga fotos). */
+   *  categoría (Manteles no aparece hasta que el mantel tenga fotos). Mientras
+   *  el catálogo carga se muestran todos, así el menú no crece de golpe. */
   category?: Category;
 }[] = [
   { label: "Todo", to: "/tienda" },
@@ -53,10 +54,12 @@ export default function Header({ conMarquesina = true }: HeaderProps) {
   // En mobile la fila de categorías se esconde al bajar y vuelve al subir;
   // el logo y el carrito quedan siempre a la vista.
   const categories = useHideOnScroll();
-  const { data: products = [] } = useProducts();
+  const { data: products = [], isLoading } = useProducts();
   const navLinks = NAV_LINKS.filter(
     (link) =>
-      !link.category || products.some((p) => p.category === link.category),
+      !link.category ||
+      isLoading ||
+      products.some((p) => p.category === link.category),
   );
 
   return (

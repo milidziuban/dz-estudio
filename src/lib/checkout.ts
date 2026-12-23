@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { formatPrice } from "./format";
 
 export const PROVINCIAS = [
   "Buenos Aires",
@@ -79,7 +78,7 @@ export const SHIPPING_OPTIONS = [
   {
     id: "envio-nacional",
     label: "Envío a todo el país",
-    detail: `Costo fijo, sin importar a dónde va · a ${formatPrice(ENVIO_REBAJADO_COSTO)} desde ${formatPrice(ENVIO_REBAJA_DESDE)}`,
+    detail: "Costo fijo, sin importar a dónde va",
     mode: "fijo",
     cost: ENVIO_NACIONAL_COSTO,
     enabled: true,

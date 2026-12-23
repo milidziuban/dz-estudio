@@ -12,16 +12,19 @@ import { esRutaPliego } from "../lib/pliego";
 /** Chrome de la tienda: marquesina, header, footer y carrito.
  *  El panel de administración no pasa por acá — tiene su propio layout. */
 export default function StoreLayout() {
-  const { data: settings } = useStoreSettings();
+  const { data: settings, isLoading } = useStoreSettings();
   const { pathname } = useLocation();
   // Pliego va sin marquesina: sus promos son de los textiles y Pliego vende
   // calma visual. El header y el carrito siguen siendo los de la tienda.
   const conMarquesina = !esRutaPliego(pathname);
-  // Hasta que llega la config de la base, la marquesina muestra los mismos
-  // textos que están en el código: no hay parpadeo de contenido distinto.
-  const marquee = settings?.marketing.marquee?.length
-    ? settings.marketing.marquee
-    : SETTINGS_DEFAULTS.marketing.marquee;
+  // Hasta que llega la config de la base la marquesina va vacía, con su alto
+  // reservado: los textos del código pueden no ser los del panel. Esos quedan
+  // solo para cuando la lectura falla.
+  const marquee = isLoading
+    ? []
+    : settings?.marketing.marquee?.length
+      ? settings.marketing.marquee
+      : SETTINGS_DEFAULTS.marketing.marquee;
 
   return (
     <>
