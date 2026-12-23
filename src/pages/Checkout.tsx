@@ -39,7 +39,11 @@ import {
   type Cupon,
 } from "../lib/cupones";
 import { formatPrice } from "../lib/format";
-import { bestDiscount, DEFAULT_PROMOS, esComboArmado } from "../lib/promos";
+import {
+  avisoTransferencia,
+  bestDiscount,
+  DEFAULT_PROMOS,
+} from "../lib/promos";
 import {
   SETTINGS_DEFAULTS,
   useStoreSettings,
@@ -317,15 +321,19 @@ export default function Checkout() {
 
   // Las promos de Tienda Nube no se combinan: se aplica la más conveniente.
   // El cupón entra en la misma comparación: tampoco se suma, gana el mayor.
-  const promo = bestDiscount(
-    resolved,
-    subtotal,
+  const descuentoPagando = (porTransferencia: boolean) =>
+    mejorDescuento(
+      bestDiscount(resolved, subtotal, porTransferencia, promos),
+      cupon ? cuponDiscount(cupon, subtotal) : null,
+    );
+  const { discount, cuponPerdio } = descuentoPagando(
     pagoSel === "transferencia",
-    promos,
   );
-  const { discount, cuponPerdio } = mejorDescuento(
-    promo,
-    cupon ? cuponDiscount(cupon, subtotal) : null,
+  const transferencia = avisoTransferencia(
+    resolved,
+    descuentoPagando(true).discount,
+    descuentoPagando(false).discount,
+    promos,
   );
   const total = subtotal - (discount?.amount ?? 0) + (shippingCost ?? 0);
 
@@ -544,8 +552,11 @@ export default function Checkout() {
         trackCheckoutError("No conectó con Mercado Pago");
         setSubmitError({
           titulo: "No pudimos conectar con Mercado Pago",
-          ayuda:
-            "Probá de nuevo, o volvé y elegí transferencia — que además te deja 10% off. El pedido ya quedó guardado.",
+          ayuda: `Probá de nuevo, o volvé y elegí transferencia${
+            transferencia?.conviene
+              ? ` — que además te deja ${promos.transferencia.percent}% off`
+              : ""
+          }. El pedido ya quedó guardado.`,
         });
         return;
       }
@@ -1236,12 +1247,18 @@ export default function Checkout() {
                 </p>
               )}
 
-              {pagoSel !== "transferencia" &&
-                resolved.some((i) => !esComboArmado(i.product.slug)) && (
+              {/* Con transferencia elegida, si conviene ya se ve en el
+                  descuento de arriba; si no, hay que decir por qué no baja. */}
+              {pagoSel !== "transferencia" ? (
                 <p className="mt-4 text-xs leading-relaxed text-ink/65">
-                  {cuotas.detail}. Pagando por transferencia se te
-                  aplica 10% off.
+                  {cuotas.detail}. {transferencia?.texto}
                 </p>
+              ) : (
+                transferencia?.conviene === false && (
+                  <p className="mt-4 text-xs leading-relaxed text-ink/65">
+                    {transferencia.texto}
+                  </p>
+                )
               )}
 
               <a

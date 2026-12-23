@@ -7,10 +7,10 @@ import { cartSubtotal, resolveCartItems } from "../lib/cart";
 import { cn } from "../lib/cn";
 import { formatPrice } from "../lib/format";
 import {
+  avisoTransferencia,
   bestDiscount,
   comboFaltan,
   DEFAULT_PROMOS,
-  esComboArmado,
 } from "../lib/promos";
 import {
   SETTINGS_DEFAULTS,
@@ -36,6 +36,12 @@ export default function CartDrawer() {
   // En el drawer todavía no se eligió el medio de pago: mostramos solo las
   // promos que ya están ganadas.
   const discount = bestDiscount(resolved, subtotal, false, promos);
+  const transferencia = avisoTransferencia(
+    resolved,
+    bestDiscount(resolved, subtotal, true, promos),
+    discount,
+    promos,
+  );
   const faltan = comboFaltan(resolved, promos);
   const total = subtotal - (discount?.amount ?? 0);
 
@@ -222,18 +228,7 @@ export default function CartDrawer() {
               </dl>
 
               <p className="mt-2 text-xs text-ink/65">
-                {cuotas.detail}.
-                {resolved.some((i) => !esComboArmado(i.product.slug)) && (
-                  <>
-                    {" "}
-                    Pagando por transferencia,{" "}
-                    {promos.transferencia.percent}% off
-                    {resolved.some((i) => esComboArmado(i.product.slug))
-                      ? " (los combos ya vienen rebajados)"
-                      : ""}
-                    .
-                  </>
-                )}
+                {cuotas.detail}. {transferencia?.texto}
               </p>
 
               <Button to="/checkout" onClick={close} className="mt-4 w-full">

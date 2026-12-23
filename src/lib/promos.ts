@@ -289,3 +289,41 @@ export function bestDiscount(
   if (candidates.length === 0) return null;
   return candidates.reduce((best, c) => (c.amount > best.amount ? c : best));
 }
+
+/**
+ * Qué decir del descuento por transferencia en ESTE carrito. No calcula nada:
+ * compara el descuento que se aplica pagando por transferencia con el que se
+ * aplica pagando de otra forma —los dos salen de `bestDiscount`, y en el
+ * checkout pasan además por el cupón—. Solo se promete si el total baja.
+ * null = la promo está apagada y no hay nada que decir.
+ */
+export function avisoTransferencia(
+  items: ResolvedCartItem[],
+  conTransferencia: AppliedDiscount | null,
+  sinTransferencia: AppliedDiscount | null,
+  config: PromoConfig,
+): { conviene: boolean; texto: string } | null {
+  const { enabled, percent } = config.transferencia;
+  if (!enabled || percent <= 0) return null;
+
+  const yaDescontado = sinTransferencia?.amount ?? 0;
+  if ((conTransferencia?.amount ?? 0) <= yaDescontado) {
+    return {
+      conviene: false,
+      texto: `El ${percent}% por transferencia no se suma a otros descuentos.`,
+    };
+  }
+
+  // Conviene, pero no siempre es un 10% entero sobre lo que se ve en pantalla.
+  const aclaraciones = [
+    items.some((i) => esComboArmado(i.product.slug)) &&
+      "los combos ya vienen rebajados",
+    yaDescontado > 0 && "en lugar del descuento que ya tenés",
+  ].filter(Boolean);
+  return {
+    conviene: true,
+    texto: `Pagando por transferencia, ${percent}% off${
+      aclaraciones.length ? ` (${aclaraciones.join("; ")})` : ""
+    }.`,
+  };
+}
