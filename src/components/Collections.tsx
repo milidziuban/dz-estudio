@@ -9,9 +9,9 @@ import type { Product, TiendaCategory } from "../types/product";
 import CollectionCard from "./CollectionCard";
 
 const TAG_COLOR = {
-  almohadones: "pink",
+  almohadones: "rosa",
   individuales: "celeste",
-  manteles: "pink",
+  manteles: "rosa",
   lamparas: "celeste",
 } as const;
 

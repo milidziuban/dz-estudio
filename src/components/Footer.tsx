@@ -32,7 +32,7 @@ export default function Footer() {
         </div>
 
         <nav aria-label="Secciones del sitio">
-          <h3 className="font-mono text-xs font-medium uppercase tracking-widest text-amarillo">
+          <h3 className="font-mono text-xs font-medium uppercase tracking-widest text-rosa">
             ✦ Navegar
           </h3>
           <ul className="mt-4 space-y-2 text-sm">
@@ -50,7 +50,7 @@ export default function Footer() {
         </nav>
 
         <div>
-          <h3 className="font-mono text-xs font-medium uppercase tracking-widest text-amarillo">
+          <h3 className="font-mono text-xs font-medium uppercase tracking-widest text-rosa">
             ✧ Contacto
           </h3>
           <ul className="mt-4 space-y-2 font-mono text-xs uppercase tracking-wider">

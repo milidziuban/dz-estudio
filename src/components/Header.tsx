@@ -95,7 +95,7 @@ export default function Header({ conMarquesina = true }: HeaderProps) {
                   <Link
                     key={link.label}
                     to={link.to}
-                    className="font-mono text-xs font-medium uppercase tracking-widest transition-colors hover:text-pink-ink"
+                    className="font-mono text-xs font-medium uppercase tracking-widest transition-colors hover:text-rojo"
                   >
                     {link.label}
                   </Link>

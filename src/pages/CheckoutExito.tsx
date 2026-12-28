@@ -109,7 +109,7 @@ export default function CheckoutExito() {
 
         <div className="px-6 pb-10 pt-6 sm:px-12">
           {orderNumber && (
-            <p className="inline-flex rounded-full bg-amarillo px-4 py-1.5 font-mono text-xs font-medium uppercase tracking-widest">
+            <p className="inline-flex rounded-full bg-rosa px-4 py-1.5 font-mono text-xs font-medium uppercase tracking-widest">
               Pedido #{orderNumber}
             </p>
           )}

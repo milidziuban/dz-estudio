@@ -71,7 +71,14 @@
 --lila: #B8A4E3;
 --petroleo: #2F5D62;
 --amarillo: #F4C542;
+--rojo: #D3202B;      /* el del logo */
+--rosa: #F59BC1;      /* el del logo */
 ```
+
+**Acentos de la tienda (desde el 28/12/2026):** los dos del logo. `rojo` para
+la marquesina y la palabra en itálica de los titulares; `rosa` (con texto ink)
+para pills de promo, avisos y bloques. Los botones siguen en ink. Amarillo
+queda para estados pendientes, y el panel sigue con los colores de antes.
 
 Reglas: cada sección/colección usa una **dupla bicolor** (rosa+naranja, celeste+verde, lila+petróleo, amarillo+tinta). Nunca más de 2 colores vibrantes en la misma pieza. Base siempre cream + ink.
 
@@ -91,11 +98,11 @@ Sobre un bloque de color (la card celeste del newsletter) el texto va en ink.
 - **DM Mono** (400, 500) — mono para etiquetas, precios, botones y badges (uppercase + tracking)
 
 Regla de titular: sans bold + **una palabra clave en Instrument Serif italic en color contraste**.
-Ejemplo: `Maximalismo, <em>editado</em>` donde `<em>` va en Instrument Serif italic + rosa o petróleo.
+Ejemplo: `Maximalismo, <em>editado</em>` donde `<em>` va en Instrument Serif italic + rojo (`text-rojo`) o petróleo.
 
 ### Elementos gráficos signature
 
-1. **Marquesina superior fija** — franja negra con texto DM Mono deslizándose horizontalmente. Separadores `✦` en rosa.
+1. **Marquesina superior fija** — franja roja con texto DM Mono deslizándose horizontalmente. Separadores `✦` en rosa.
 2. **Logo** (Firulete, desde el 28/12/2026): `/logo-dz-estudio.svg` (rojo) en navbar y remito, `/logo-dz-estudio-crema.svg` en footer y panel, `/favicon-dz.svg` como ícono de pestaña en modo claro y oscuro.
 3. El borde festoneado (`ScallopBorder.tsx`) y el damero quedan disponibles pero NO se usan en la UI — el estilo actual es limpio y flat.
 4. El sello circular de edición limitada se descartó el 09/09/2026: no va a usarse, y el componente se borró. No volver a proponerlo.
