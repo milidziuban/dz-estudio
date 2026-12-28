@@ -53,9 +53,9 @@ export default function AdminLayout() {
     <div className="flex h-full flex-col gap-8 overflow-y-auto bg-ink px-3 py-6">
       <Link to="/admin" className="rounded-lg px-3 focus-visible:outline-cream">
         <img
-          src="/logo-extendido-cream.svg"
+          src="/logo-dz-estudio-crema.svg"
           alt="DZ Estudio"
-          className="h-6 w-auto"
+          className="h-8 w-auto"
         />
         <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.2em] text-cream/60">
           Panel de gestión

@@ -96,7 +96,7 @@ Ejemplo: `Maximalismo, <em>editado</em>` donde `<em>` va en Instrument Serif ita
 ### Elementos gráficos signature
 
 1. **Marquesina superior fija** — franja negra con texto DM Mono deslizándose horizontalmente. Separadores `✦` en rosa.
-2. **Logo extendido** (`/logo-extendido.svg`, rosa) en navbar y footer; monogramas rosa/blanco como favicon según modo claro/oscuro.
+2. **Logo** (Firulete, desde el 28/12/2026): `/logo-dz-estudio.svg` (rojo) en navbar y remito, `/logo-dz-estudio-crema.svg` en footer y panel, `/favicon-dz.svg` como ícono de pestaña en modo claro y oscuro.
 3. El borde festoneado (`ScallopBorder.tsx`) y el damero quedan disponibles pero NO se usan en la UI — el estilo actual es limpio y flat.
 4. El sello circular de edición limitada se descartó el 09/09/2026: no va a usarse, y el componente se borró. No volver a proponerlo.
 

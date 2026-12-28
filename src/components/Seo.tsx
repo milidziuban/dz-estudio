@@ -32,7 +32,7 @@ export default function Seo({
     : `${SITE.name} — ${SITE.tagline}`;
   const desc = description ?? SITE.description;
   const url = `${SITE.url}${path}`;
-  const img = image ?? `${SITE.url}/og-cover.png`;
+  const img = image ?? `${SITE.url}/og-portada.png`;
   const blocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 
   return (

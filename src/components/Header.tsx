@@ -79,11 +79,11 @@ export default function Header({ conMarquesina = true }: HeaderProps) {
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <Link to="/" aria-label="DZ Estudio — inicio" className="shrink-0">
             <img
-              src="/logo-extendido.svg"
+              src="/logo-dz-estudio.svg"
               alt="DZ Estudio"
-              width={713}
-              height={176}
-              className="h-6 w-auto sm:h-7"
+              width={3784}
+              height={897}
+              className="h-7 w-auto sm:h-8"
             />
           </Link>
 
