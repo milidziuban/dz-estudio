@@ -5,54 +5,52 @@ import { esRutaPliego } from "../lib/pliego";
 import { SITE } from "../lib/site";
 import { ayudaWhatsappUrl } from "../lib/whatsapp";
 
-/** Pasada esta altura, en el celular el botón se achica al ícono: con el
- *  texto entero tapa media línea de cada card de la grilla. */
-const COMPACTO_DESDE_PX = 160;
-
 /** Ancho del botón con el texto entero y del ícono solo, y aire mínimo hasta
- *  los botones de comprar. Van fijos porque el ancho real se está animando. */
+ *  lo que no puede tapar. Van fijos porque el ancho real se está animando. */
 const ANCHO_ENTERO_PX = 240;
 const ANCHO_ICONO_PX = 48;
 const AIRE_PX = 12;
 
-/** Cuánto lugar le dejan los botones de comprar de la ficha. */
+/** Cuánto lugar le deja lo que está marcado con `data-despejar`. */
 type Lugar = "entero" | "icono" | "nada";
 
 /** Botón fijo de WhatsApp, abajo a la derecha, en toda la tienda.
+ *
+ *  En el celular es siempre el ícono solo: con el texto entero tapaba los
+ *  botones del inicio y media línea de cada card de la grilla.
  *
  *  No va en el checkout —ahí ya está "¿Dudas? Cerrá el pedido por WhatsApp",
  *  que manda el pedido armado, y un segundo botón competiría con el de
  *  pagar— ni en Pliego, que tiene su propio sistema de diseño. */
 export default function WhatsappFlotante() {
   const { pathname } = useLocation();
-  const [compacto, setCompacto] = useState(false);
   const [lugar, setLugar] = useState<Lugar>("entero");
   const ref = useRef<HTMLAnchorElement>(null);
 
-  useEffect(() => {
-    const onScroll = () => setCompacto(window.scrollY > COMPACTO_DESDE_PX);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // Nunca encima de la cantidad y "Agregar al carrito" (`data-compra`, en la
-  // ficha): mientras esa fila pasa por su altura el botón se achica al ícono,
-  // y si ni así entra se esconde hasta que la fila siga de largo. El tamaño
-  // del body se mira porque la ficha se dibuja recién cuando llega el catálogo.
+  // Nunca encima de lo marcado con `data-despejar`: los botones del inicio y,
+  // en la ficha, el nombre del producto y "Agregar al carrito". Mientras algo
+  // de eso pasa por su altura el botón se achica al ícono, y si ni así entra
+  // se esconde hasta que siga de largo. El tamaño del body se mira porque la
+  // ficha se dibuja recién cuando llega el catálogo.
   useEffect(() => {
     const medir = () => {
       const boton = ref.current?.getBoundingClientRect();
-      const compra = document
-        .querySelector("[data-compra]")
-        ?.getBoundingClientRect();
-      const mismaAltura =
-        boton &&
-        compra &&
-        compra.bottom + AIRE_PX > boton.top &&
-        compra.top - AIRE_PX < boton.bottom;
-      if (!mismaAltura) return setLugar("entero");
-      const libre = boton.right - compra.right - AIRE_PX;
+      if (!boton) return;
+      // Se mide el contenido y no la caja: un título ocupa todo el ancho
+      // aunque su última línea sea corta.
+      const alLado = [...document.querySelectorAll("[data-despejar]")]
+        .flatMap((marcado) => {
+          const contenido = document.createRange();
+          contenido.selectNodeContents(marcado);
+          return [...contenido.getClientRects()];
+        })
+        .filter(
+          (r) =>
+            r.bottom + AIRE_PX > boton.top && r.top - AIRE_PX < boton.bottom,
+        );
+      if (alLado.length === 0) return setLugar("entero");
+      const libre =
+        boton.right - Math.max(...alLado.map((r) => r.right)) - AIRE_PX;
       setLugar(
         libre >= ANCHO_ENTERO_PX
           ? "entero"
@@ -66,10 +64,15 @@ export default function WhatsappFlotante() {
     obs.observe(document.body);
     window.addEventListener("scroll", medir, { passive: true });
     window.addEventListener("resize", medir);
+    // Cuando la barra de comprar aparece o se va, el botón cambia de altura con
+    // una animación: se mide de nuevo al terminar.
+    const el = ref.current;
+    el?.addEventListener("transitionend", medir);
     return () => {
       obs.disconnect();
       window.removeEventListener("scroll", medir);
       window.removeEventListener("resize", medir);
+      el?.removeEventListener("transitionend", medir);
     };
   }, [pathname]);
 
@@ -108,9 +111,7 @@ export default function WhatsappFlotante() {
           "overflow-hidden whitespace-nowrap transition-[max-width,opacity,padding] duration-300 motion-reduce:transition-none",
           lugar !== "entero"
             ? "max-w-0 pr-0 opacity-0"
-            : compacto
-              ? "max-w-0 pr-0 opacity-0 md:max-w-[14rem] md:pr-5 md:opacity-100"
-              : "max-w-[14rem] pr-5 opacity-100",
+            : "max-w-0 pr-0 opacity-0 md:max-w-[14rem] md:pr-5 md:opacity-100",
         )}
       >
         ¿Te ayudo a elegir?

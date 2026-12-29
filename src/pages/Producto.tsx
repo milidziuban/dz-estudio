@@ -245,7 +245,10 @@ export default function Producto() {
               </span>
             )}
 
-            <h1 className="mt-5 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+            <h1
+              data-despejar
+              className="mt-5 text-3xl font-bold leading-tight tracking-tight sm:text-4xl"
+            >
               {product.name}
             </h1>
 
@@ -318,7 +321,7 @@ export default function Producto() {
             <div
               ref={addRef}
               // Lo lee WhatsappFlotante para no quedar encima
-              data-compra
+              data-despejar
               className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center"
             >
               <div className="flex w-fit items-center rounded-full border border-ink/25">

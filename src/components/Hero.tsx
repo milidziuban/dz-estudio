@@ -71,7 +71,10 @@ export default function Hero() {
             limpian en un segundo.
           </p>
 
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+          <div
+            data-despejar
+            className="mt-7 flex flex-col gap-3 sm:flex-row"
+          >
             <Button to="/tienda">Ver los productos</Button>
             <Button variant="secondary" to="/tienda?categoria=almohadones">
               {almohadonesDesde === null
