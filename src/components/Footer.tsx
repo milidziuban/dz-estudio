@@ -20,11 +20,11 @@ export default function Footer() {
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-3 md:py-20 lg:px-12">
         <div>
           <img
-            src="/logo-dz-estudio-crema.svg"
+            src="/logo-curva-crema.svg"
             alt="DZ Estudio"
-            width={3784}
-            height={897}
-            className="h-8 w-auto"
+            width={1342}
+            height={376}
+            className="h-9 w-auto"
           />
           <p className="mt-3 text-sm leading-relaxed text-cream/80">
             Almohadones e individuales estampados, hechos en Argentina.
@@ -32,7 +32,7 @@ export default function Footer() {
         </div>
 
         <nav aria-label="Secciones del sitio">
-          <h3 className="font-mono text-xs font-medium uppercase tracking-widest text-rosa">
+          <h3 className="font-mono text-xs font-medium uppercase tracking-widest text-amarillo">
             ✦ Navegar
           </h3>
           <ul className="mt-4 space-y-2 text-sm">
@@ -50,7 +50,7 @@ export default function Footer() {
         </nav>
 
         <div>
-          <h3 className="font-mono text-xs font-medium uppercase tracking-widest text-rosa">
+          <h3 className="font-mono text-xs font-medium uppercase tracking-widest text-amarillo">
             ✧ Contacto
           </h3>
           <ul className="mt-4 space-y-2 font-mono text-xs uppercase tracking-wider">

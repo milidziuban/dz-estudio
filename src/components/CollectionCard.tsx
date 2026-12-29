@@ -67,7 +67,7 @@ export default function CollectionCard({
         <p className="text-sm leading-relaxed">{description}</p>
         <Link
           to={to}
-          className="mt-auto font-mono text-xs font-medium uppercase tracking-widest underline decoration-1 underline-offset-4 transition-colors hover:text-rojo"
+          className="mt-auto font-mono text-xs font-medium uppercase tracking-widest underline decoration-1 underline-offset-4 transition-colors hover:text-frambuesa"
         >
           Ver {title.toLowerCase()} ✦
         </Link>

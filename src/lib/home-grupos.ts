@@ -81,7 +81,7 @@ export function gruposPorColor(productos: Product[]): Grupo[] {
     productos,
     [
       { id: "azules", titulo: "En", acento: "azules", acentoClase: "text-celeste-ink" },
-      { id: "rojos", titulo: "En", acento: "rojos y rosas", acentoClase: "text-rojo" },
+      { id: "rojos", titulo: "En", acento: "rojos y rosas", acentoClase: "text-frambuesa" },
       { id: "blanco-y-negro", titulo: "En", acento: "blanco y negro", acentoClase: "text-ink" },
     ],
     familiaDe,
@@ -146,7 +146,7 @@ export function gruposDeRegalo(productos: Product[]): Grupo[] {
       id: "hasta-medio",
       titulo: "Hasta",
       acento: `$${REGALOS.topeMedio.toLocaleString("es-AR")}`,
-      acentoClase: "text-rojo",
+      acentoClase: "text-frambuesa",
       productos: sueltos
         .filter((p) => p.price > REGALOS.topeChico && p.price <= REGALOS.topeMedio)
         .sort(porPrecio),

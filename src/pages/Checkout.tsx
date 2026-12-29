@@ -601,7 +601,7 @@ export default function Checkout() {
         </p>
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
           Ya casi es{" "}
-          <em className="font-serif font-normal italic text-rojo">tuyo</em>
+          <em className="font-serif font-normal italic text-frambuesa">tuyo</em>
         </h1>
 
         {/* Indicador de pasos */}
@@ -644,7 +644,7 @@ export default function Checkout() {
               <fieldset className={fieldset}>
                 <legend className="sr-only">Contacto</legend>
                 <h2 ref={tituloPaso} tabIndex={-1} className={legend}>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-rosa font-mono text-sm">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amarillo font-mono text-sm">
                     1
                   </span>
                   Contacto
@@ -700,7 +700,7 @@ export default function Checkout() {
               <fieldset className={fieldset}>
                 <legend className="sr-only">Envío</legend>
                 <h2 ref={tituloPaso} tabIndex={-1} className={legend}>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-rosa font-mono text-sm">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amarillo font-mono text-sm">
                     2
                   </span>
                   Envío
@@ -806,7 +806,7 @@ export default function Checkout() {
                       {opcionesDeEnvio.map((option) => (
                         <label
                           key={option.id}
-                          className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-ink/20 p-4 transition-colors hover:border-ink has-[:checked]:border-ink has-[:checked]:bg-rosa/40"
+                          className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-ink/20 p-4 transition-colors hover:border-ink has-[:checked]:border-ink has-[:checked]:bg-amarillo/40"
                         >
                           <span className="flex items-center gap-3">
                             <input
@@ -840,7 +840,7 @@ export default function Checkout() {
                     {/* La opción de arriba ya dice cómo sigue (WhatsApp, antes
                         de despachar): acá va solo lo que cambia en el pago. */}
                     {envioACoordinar && (
-                      <p className="mt-3 rounded-xl bg-rosa/30 px-4 py-3 text-xs leading-relaxed">
+                      <p className="mt-3 rounded-xl bg-amarillo/30 px-4 py-3 text-xs leading-relaxed">
                         ✦ Ahora pagás solo los productos. El envío se cobra aparte.
                       </p>
                     )}
@@ -908,7 +908,7 @@ export default function Checkout() {
               <fieldset className={fieldset}>
                 <legend className="sr-only">Pago</legend>
                 <h2 ref={tituloPaso} tabIndex={-1} className={legend}>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-rosa font-mono text-sm">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amarillo font-mono text-sm">
                     3
                   </span>
                   Pago

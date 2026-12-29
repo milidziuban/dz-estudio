@@ -71,7 +71,7 @@ export default function Pedido() {
           </p>
           <h1 className="mb-4 text-4xl font-bold tracking-tight sm:text-5xl">
             Seguí{" "}
-            <em className="font-serif font-normal italic text-petroleo">
+            <em className="font-serif font-normal italic text-frambuesa">
               tu pedido
             </em>
           </h1>

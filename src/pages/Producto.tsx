@@ -192,7 +192,7 @@ export default function Producto() {
       <div className="mx-auto max-w-6xl">
         <Link
           to={esDeLaTienda(product) ? "/tienda" : PLIEGO_PATH}
-          className="font-mono text-xs font-medium uppercase tracking-widest underline decoration-1 underline-offset-4 transition-colors hover:text-rojo"
+          className="font-mono text-xs font-medium uppercase tracking-widest underline decoration-1 underline-offset-4 transition-colors hover:text-frambuesa"
         >
           {esDeLaTienda(product) ? "← Volver a la tienda" : "← Volver a Pliego"}
         </Link>
@@ -262,7 +262,7 @@ export default function Producto() {
             </p>
 
             {avisoCombo && (
-              <p className="mt-5 rounded-xl bg-rosa px-4 py-3 text-sm leading-relaxed">
+              <p className="mt-5 rounded-xl bg-amarillo px-4 py-3 text-sm leading-relaxed">
                 ✦ {avisoCombo}.
               </p>
             )}
@@ -327,7 +327,7 @@ export default function Producto() {
                   aria-label="Restar una unidad"
                   disabled={qtyEnRango <= 1}
                   onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  className="px-4 py-3 text-lg font-bold hover:text-rojo disabled:cursor-not-allowed disabled:text-ink/30 disabled:hover:text-ink/30"
+                  className="px-4 py-3 text-lg font-bold hover:text-frambuesa disabled:cursor-not-allowed disabled:text-ink/30 disabled:hover:text-ink/30"
                 >
                   −
                 </button>
@@ -342,7 +342,7 @@ export default function Producto() {
                   aria-label="Sumar una unidad"
                   disabled={qtyEnRango >= tope}
                   onClick={() => setQty((q) => Math.min(q + 1, tope))}
-                  className="px-4 py-3 text-lg font-bold hover:text-rojo disabled:cursor-not-allowed disabled:text-ink/30 disabled:hover:text-ink/30"
+                  className="px-4 py-3 text-lg font-bold hover:text-frambuesa disabled:cursor-not-allowed disabled:text-ink/30 disabled:hover:text-ink/30"
                 >
                   +
                 </button>
@@ -357,7 +357,7 @@ export default function Producto() {
             </div>
 
             {aviso && (
-              <p className="mt-3 font-mono text-xs uppercase tracking-widest text-petroleo">
+              <p className="mt-3 font-mono text-xs uppercase tracking-widest text-frambuesa">
                 ✦ {aviso}
               </p>
             )}
@@ -422,7 +422,7 @@ export default function Producto() {
         <section className="mt-20">
           <h2 className="mb-8 text-3xl font-bold tracking-tight sm:text-4xl">
             Va perfecto{" "}
-            <em className="font-serif font-normal italic text-rojo">con</em>
+            <em className="font-serif font-normal italic text-frambuesa">con</em>
           </h2>
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {related.map((p) => (

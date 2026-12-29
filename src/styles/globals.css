@@ -12,8 +12,7 @@
   --lila: #b8a4e3;
   --petroleo: #2f5d62;
   --amarillo: #f4c542;
-  --rojo: #d3202b; /* logo y acento de la tienda */
-  --rosa: #f59bc1;
+  --frambuesa: #ad1552; /* logo y acento de la tienda */
 
   /* Variantes de texto (ver la regla de contraste de acá abajo) */
   --pink-ink: #a94c6f;
@@ -42,7 +41,7 @@
  * están las variantes *-ink: el mismo tono, más oscuro, medido contra los dos
  * fondos y contra la caja bg-orange/10 de los errores del panel:
  *
- *   rojo        #D3202B → 4.56 cream · 5.24 blanco (cream sobre rojo, igual)
+ *   frambuesa   #AD1552 → 6.1 cream (cream sobre frambuesa, igual)
  *   pink-ink    #A94C6F → 4.63 cream · 5.32 blanco
  *   orange-ink  #AB4622 → 5.03 cream · 5.78 blanco · 4.55 sobre orange/10
  *   verde-ink   #517640 → 4.55 cream · 5.23 blanco
@@ -69,7 +68,7 @@
   }
 
   ::selection {
-    @apply bg-rosa text-ink;
+    @apply bg-amarillo text-ink;
   }
 
   :focus-visible {

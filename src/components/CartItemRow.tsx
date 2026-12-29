@@ -67,7 +67,7 @@ export default function CartItemRow({ item }: CartItemRowProps) {
         </p>
 
         {aviso && (
-          <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-petroleo">
+          <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-frambuesa">
             {aviso}
           </p>
         )}
@@ -78,7 +78,7 @@ export default function CartItemRow({ item }: CartItemRowProps) {
               type="button"
               aria-label={`Restar una unidad de ${label}`}
               onClick={() => setQty(key, qty - 1, max)}
-              className="px-3 py-1 font-bold hover:text-rojo"
+              className="px-3 py-1 font-bold hover:text-frambuesa"
             >
               −
             </button>
@@ -90,7 +90,7 @@ export default function CartItemRow({ item }: CartItemRowProps) {
               aria-label={`Sumar una unidad de ${label}`}
               disabled={qty >= max}
               onClick={() => setQty(key, qty + 1, max)}
-              className="px-3 py-1 font-bold hover:text-rojo disabled:cursor-not-allowed disabled:text-ink/30 disabled:hover:text-ink/30"
+              className="px-3 py-1 font-bold hover:text-frambuesa disabled:cursor-not-allowed disabled:text-ink/30 disabled:hover:text-ink/30"
             >
               +
             </button>

@@ -120,7 +120,7 @@ export default function Faq() {
           </p>
           <h1 className="mb-12 text-4xl font-bold tracking-tight sm:text-5xl">
             Lo que{" "}
-            <em className="font-serif font-normal italic text-petroleo">
+            <em className="font-serif font-normal italic text-frambuesa">
               siempre
             </em>{" "}
             nos preguntan

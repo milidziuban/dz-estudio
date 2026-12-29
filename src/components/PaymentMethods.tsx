@@ -29,7 +29,7 @@ export default function PaymentMethods({
       <p
         className={cn(
           "font-mono text-xs font-medium uppercase tracking-widest",
-          tone === "dark" ? "text-rosa" : "text-ink",
+          tone === "dark" ? "text-amarillo" : "text-ink",
         )}
       >
         ✧ Medios de pago
@@ -37,7 +37,7 @@ export default function PaymentMethods({
       <p
         className={cn(
           "mt-2 font-serif text-lg italic",
-          tone === "dark" ? "text-cream" : "text-petroleo",
+          tone === "dark" ? "text-cream" : "text-frambuesa",
         )}
       >
         {cuotas.detail}

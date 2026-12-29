@@ -54,13 +54,13 @@ export default function Hero() {
     <section className="px-5 pb-12 pt-6 sm:px-8 md:pb-16 md:pt-14 lg:px-12">
       <div className="mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-2 md:gap-14">
         <div>
-          <Tag color="rosa" className="mb-5">
+          <Tag color="amarillo" className="mb-5">
             ✦ {badge}
           </Tag>
 
           <h1 className="text-[2.6rem] font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
             Estampas para usar todos los{" "}
-            <em className="font-serif font-normal italic text-rojo">
+            <em className="font-serif font-normal italic text-frambuesa">
               días
             </em>
             .

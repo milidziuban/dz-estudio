@@ -99,9 +99,9 @@ export default function OrderRemito({ order, onClose }: OrderRemitoProps) {
         <header className="flex flex-wrap items-start justify-between gap-4 border-b border-ink/20 pb-5">
           <div>
             <img
-              src="/logo-dz-estudio.svg"
+              src="/logo-curva.svg"
               alt={SITE.name}
-              className="h-7 w-auto"
+              className="h-8 w-auto"
             />
             <p className="mt-2 font-mono text-[10px] leading-relaxed text-ink/65">
               {SITE.email} · {SITE.whatsapp}

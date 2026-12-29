@@ -22,7 +22,7 @@ export default function Contacto() {
           </p>
           <h1 className="mb-4 text-4xl font-bold tracking-tight sm:text-5xl">
             Escribinos{" "}
-            <em className="font-serif font-normal italic text-rojo">
+            <em className="font-serif font-normal italic text-frambuesa">
               sin vueltas
             </em>
           </h1>
@@ -54,7 +54,7 @@ export default function Contacto() {
                 <li>
                   <a
                     href={`mailto:${SITE.email}`}
-                    className="text-lg font-bold hover:text-rojo hover:underline"
+                    className="text-lg font-bold hover:text-frambuesa hover:underline"
                   >
                     {SITE.email}
                   </a>
@@ -76,7 +76,7 @@ export default function Contacto() {
               </ul>
             </div>
 
-            <div className="rounded-2xl bg-rosa p-6">
+            <div className="rounded-2xl bg-amarillo p-6">
               <h2 className="font-mono text-xs font-medium uppercase tracking-widest">
                 ✦ Retiro por el depósito
               </h2>

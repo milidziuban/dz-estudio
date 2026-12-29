@@ -9,7 +9,6 @@ export type TagColor =
   | "lila"
   | "petroleo"
   | "amarillo"
-  | "rosa"
   | "cream";
 
 const colorClasses: Record<TagColor, string> = {
@@ -20,7 +19,6 @@ const colorClasses: Record<TagColor, string> = {
   lila: "bg-lila text-ink",
   petroleo: "bg-petroleo text-cream",
   amarillo: "bg-amarillo text-ink",
-  rosa: "bg-rosa text-ink",
   cream: "bg-cream text-ink",
 };
 

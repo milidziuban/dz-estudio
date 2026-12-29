@@ -34,7 +34,7 @@ export default function Regalos() {
               className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl"
             >
               Regalos, por{" "}
-              <em className="font-serif font-normal italic text-rojo">
+              <em className="font-serif font-normal italic text-frambuesa">
                 presupuesto
               </em>
             </h2>

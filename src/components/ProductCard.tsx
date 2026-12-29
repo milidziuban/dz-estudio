@@ -54,7 +54,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             />
           )}
           {conCombo && (
-            <Tag color="rosa" className="absolute left-3 top-3 text-[10px]">
+            <Tag color="amarillo" className="absolute left-3 top-3 text-[10px]">
               {comboBadge(promos)}
             </Tag>
           )}

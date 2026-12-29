@@ -32,7 +32,7 @@ export default function Newsletter() {
       <Card className="mx-auto max-w-6xl rounded-3xl bg-celeste p-8 md:p-14">
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
           Novedades{" "}
-          <em className="font-serif font-normal italic text-petroleo">
+          <em className="font-serif font-normal italic text-frambuesa">
             sin spam
           </em>
         </h2>

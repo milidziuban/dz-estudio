@@ -157,7 +157,7 @@ export default function Tienda() {
           ✦ Tienda
         </p>
         <h1 className="mb-10 text-4xl font-bold tracking-tight sm:text-5xl">
-          <em className="font-serif font-normal italic text-petroleo">
+          <em className="font-serif font-normal italic text-frambuesa">
             Tienda
           </em>
         </h1>

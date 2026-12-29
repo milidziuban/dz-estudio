@@ -13,9 +13,8 @@ export default {
         lila: "#B8A4E3",
         petroleo: "#2F5D62",
         amarillo: "#F4C542",
-        // Los dos del logo: acento de la tienda (el panel sigue con los de antes)
-        rojo: "#D3202B",
-        rosa: "#F59BC1",
+        // El del logo: acento de la tienda (el panel sigue con los de antes)
+        frambuesa: "#AD1552",
         // Solo para texto sobre cream/blanco: ver la regla en globals.css
         "pink-ink": "#A94C6F",
         "orange-ink": "#AB4622",
