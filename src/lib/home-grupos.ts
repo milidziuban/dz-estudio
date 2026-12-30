@@ -80,8 +80,9 @@ export function gruposPorColor(productos: Product[]): Grupo[] {
   return armar(
     productos,
     [
-      { id: "azules", titulo: "En", acento: "azules", acentoClase: "text-celeste-ink" },
+      // Rojos primero: la foto del hero es azul y así la home no repite color.
       { id: "rojos", titulo: "En", acento: "rojos y rosas", acentoClase: "text-frambuesa" },
+      { id: "azules", titulo: "En", acento: "azules", acentoClase: "text-celeste-ink" },
       { id: "blanco-y-negro", titulo: "En", acento: "blanco y negro", acentoClase: "text-ink" },
     ],
     familiaDe,

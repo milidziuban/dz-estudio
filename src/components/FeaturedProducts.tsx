@@ -13,8 +13,8 @@ const VISTAS: { id: Vista; label: string }[] = [
   { id: "ambiente", label: "Por ambiente" },
 ];
 
-/** El catálogo de la home, ordenado en estantes: por color (azules, rojos y
- *  rosas, blanco y negro) o por ambiente (sillón, mesa). Cada producto aparece
+/** El catálogo de la home, ordenado en estantes: por color (rojos y rosas,
+ *  azules, blanco y negro) o por ambiente (sillón, mesa). Cada producto aparece
  *  una sola vez por vista; las reglas de qué va dónde están en
  *  `lib/home-grupos.ts`. */
 export default function FeaturedProducts() {
