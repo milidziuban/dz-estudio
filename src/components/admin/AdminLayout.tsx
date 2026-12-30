@@ -53,7 +53,7 @@ export default function AdminLayout() {
     <div className="flex h-full flex-col gap-8 overflow-y-auto bg-ink px-3 py-6">
       <Link to="/admin" className="rounded-lg px-3 focus-visible:outline-cream">
         <img
-          src="/logo-curva-crema.svg"
+          src="/logo-dz-crema.svg"
           alt="DZ Estudio"
           className="h-8 w-auto"
         />

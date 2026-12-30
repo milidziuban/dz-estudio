@@ -61,7 +61,7 @@ export default function AdminLogin() {
 
       <div className="w-full max-w-sm">
         <img
-          src="/logo-curva.svg"
+          src="/logo-dz.svg"
           alt="DZ Estudio"
           className="mx-auto h-11 w-auto"
         />

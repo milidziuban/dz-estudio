@@ -99,7 +99,7 @@ Ejemplo: `Maximalismo, <em>editado</em>` donde `<em>` va en Instrument Serif ita
 ### Elementos gráficos signature
 
 1. **Marquesina superior fija** — franja frambuesa con texto DM Mono deslizándose horizontalmente. Separadores `✦` en amarillo.
-2. **Logo** (Curva, desde el 29/12/2026): `/logo-curva.svg` (frambuesa) en navbar y remito, `/logo-curva-crema.svg` en footer y panel, `/favicon-curva.svg` como ícono de pestaña.
+2. **Logo** (DZ de "Curva" + "Estudio" en Lato, desde el 30/12/2026): `/logo-dz.svg` (frambuesa) en navbar y remito, `/logo-dz-crema.svg` en footer y panel, `/icono-dz.svg` como ícono de pestaña.
 3. El borde festoneado (`ScallopBorder.tsx`) y el damero quedan disponibles pero NO se usan en la UI — el estilo actual es limpio y flat.
 4. El sello circular de edición limitada se descartó el 09/09/2026: no va a usarse, y el componente se borró. No volver a proponerlo.
 

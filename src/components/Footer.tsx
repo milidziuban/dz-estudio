@@ -20,9 +20,9 @@ export default function Footer() {
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-3 md:py-20 lg:px-12">
         <div>
           <img
-            src="/logo-curva-crema.svg"
+            src="/logo-dz-crema.svg"
             alt="DZ Estudio"
-            width={1342}
+            width={1374}
             height={376}
             className="h-9 w-auto"
           />

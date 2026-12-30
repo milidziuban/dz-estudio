@@ -99,7 +99,7 @@ export default function OrderRemito({ order, onClose }: OrderRemitoProps) {
         <header className="flex flex-wrap items-start justify-between gap-4 border-b border-ink/20 pb-5">
           <div>
             <img
-              src="/logo-curva.svg"
+              src="/logo-dz.svg"
               alt={SITE.name}
               className="h-8 w-auto"
             />
