@@ -74,7 +74,7 @@
 --frambuesa: #AD1552;  /* el del logo */
 ```
 
-**Acentos de la tienda (desde el 29/12/2026):** frambuesa en la marquesina y en la palabra en itálica de los titulares; amarillo (con texto ink) en promos, avisos y bloques. Rojo y amarillo no van juntos: parece comida rápida.
+**Acentos de la tienda (desde el 29/12/2026):** frambuesa en la palabra en itálica de los titulares; amarillo (con texto ink) en la marquesina, promos, avisos y bloques. Rojo y amarillo no van juntos: parece comida rápida.
 
 Reglas: cada sección/colección usa una **dupla bicolor** (rosa+naranja, celeste+verde, lila+petróleo, amarillo+tinta). Nunca más de 2 colores vibrantes en la misma pieza. Base siempre cream + ink.
 
@@ -98,7 +98,7 @@ Ejemplo: `Maximalismo, <em>editado</em>` donde `<em>` va en Instrument Serif ita
 
 ### Elementos gráficos signature
 
-1. **Marquesina superior fija** — franja frambuesa con texto DM Mono deslizándose horizontalmente. Separadores `✦` en amarillo.
+1. **Marquesina superior fija** — franja amarilla con texto ink en DM Mono deslizándose horizontalmente. Separadores `✦` en ink.
 2. **Logo** (DZ de "Curva" + "Estudio" en Lato, desde el 30/12/2026): `/logo-dz.svg` (frambuesa) en navbar y remito, `/logo-dz-crema.svg` en footer y panel, `/icono-dz.svg` como ícono de pestaña.
 3. El borde festoneado (`ScallopBorder.tsx`) y el damero quedan disponibles pero NO se usan en la UI — el estilo actual es limpio y flat.
 4. El sello circular de edición limitada se descartó el 09/09/2026: no va a usarse, y el componente se borró. No volver a proponerlo.

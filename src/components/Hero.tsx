@@ -96,12 +96,12 @@ export default function Hero() {
               empuja media home hacia abajo. Es además el LCP de la home, así
               que va con prioridad alta y sin `lazy`. */}
           <img
-            src="/productos/hero-individuales-mesa.webp"
-            alt="Mesa puesta con individuales DZ Estudio de ondas naranja y gris, un plato azul y una copa"
-            width={768}
-            height={1018}
+            src="/productos/hero-almohadones-silla.webp"
+            alt="Almohadones DZ Estudio Remolino y Llovizna, en azul y crudo, sobre una silla colgante de patio"
+            width={1200}
+            height={1000}
             fetchpriority="high"
-            className="aspect-[4/3] w-full object-cover object-[50%_55%] md:aspect-[5/4]"
+            className="aspect-[4/3] w-full object-cover object-[50%_40%] md:aspect-[5/4]"
           />
         </div>
       </div>
